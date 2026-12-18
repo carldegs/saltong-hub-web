@@ -7,6 +7,7 @@ import { Skeleton } from "../ui/skeleton";
 import { LinkProps } from "next/link";
 import HoverPrefetchLink from "./hover-prefetch-link";
 import NavbarUser from "./navbar-user";
+import { GlassLayers } from "./glass-distortion-filter";
 
 export const navbarBrandTitleVariants = cva("", {
   variants: {
@@ -46,15 +47,15 @@ const navbarBackgroundGradientVariants = cva("", {
   variants: {
     colorScheme: {
       green:
-        "from-saltong-green-400/20 to-background/20 hover:from-saltong-green-400/30",
+        "from-saltong-green-400/20 to-background/20 group-hover/navbar:from-saltong-green-400/30",
       purple:
-        "from-saltong-purple-400/20 to-background/20 hover:from-saltong-purple-400/30",
-      blue: "from-saltong-blue-400/20 to-background/20 hover:from-saltong-blue-400/30",
-      red: "from-saltong-red-400/20 to-background/20 hover:from-saltong-red-400/30",
+        "from-saltong-purple-400/20 to-background/20 group-hover/navbar:from-saltong-purple-400/30",
+      blue: "from-saltong-blue-400/20 to-background/20 group-hover/navbar:from-saltong-blue-400/30",
+      red: "from-saltong-red-400/20 to-background/20 group-hover/navbar:from-saltong-red-400/30",
       orange:
-        "from-saltong-orange-400/20 to-background/20 hover:from-saltong-orange-400/30",
-      teal: "from-saltong-teal-400/20 to-background/20 hover:from-saltong-teal-400/30",
-      default: "background-20",
+        "from-saltong-orange-400/20 to-background/20 group-hover/navbar:from-saltong-orange-400/30",
+      teal: "from-saltong-teal-400/20 to-background/20 group-hover/navbar:from-saltong-teal-400/30",
+      default: "",
     },
   },
   defaultVariants: {
@@ -79,13 +80,19 @@ const Navbar = ({
     <nav
       ref={ref}
       className={cn(
-        "sticky top-0 z-10 border-b bg-linear-to-br backdrop-blur-md",
-        navbarBackgroundGradientVariants({ colorScheme }),
+        "group/navbar sticky top-0 z-10 shadow-sm [--glass-blur:16px] [--glass-tint-opacity:0.45] dark:[--glass-dark-tint:10,10,10] dark:[--glass-tint-opacity:0.65]",
         className
       )}
       {...props}
     >
-      <div className="container flex max-w-[1800px] items-center justify-between py-2 pr-3 pl-1 lg:pr-6 lg:pl-2">
+      <GlassLayers
+        hideShine
+        tintClassName={cn(
+          "bg-linear-to-br",
+          navbarBackgroundGradientVariants({ colorScheme })
+        )}
+      />
+      <div className="glass-card-content relative container flex max-w-[1800px] items-center justify-between py-2 pr-3 pl-1 lg:pr-6 lg:pl-2">
         {children}
         {!hideUserDropdown && <NavbarUser />}
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { GlassDistortionFilterDefs } from "@/components/shared/glass-distortion-filter";
+import { GlassLayers } from "@/components/shared/glass-distortion-filter";
 import { NavbarBrand } from "@/components/shared/navbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -240,7 +240,6 @@ export default function GroupLeaderboards({
 
   return (
     <div className="@container relative grid h-full w-full grid-rows-[auto_1fr] gap-2">
-      <GlassDistortionFilterDefs />
       <div className="flex items-center justify-center gap-4">
         <Button
           variant="outline"
@@ -440,12 +439,9 @@ export default function GroupLeaderboards({
           ))}
         </CarouselContent>
       </Carousel>
-      {/* TODO: Convert to component and use on navbar */}
       <div className="fixed bottom-2 left-[50vw] z-10 -translate-x-1/2">
         <div className="glass-card rounded-2xl px-6 py-3 transition-[padding] hover:px-8 hover:py-4">
-          <div className="glass-card-effect rounded-2xl"></div>
-          <div className="glass-card-tint rounded-2xl"></div>
-          <div className="glass-card-shine rounded-2xl"></div>
+          <GlassLayers />
           <div className="glass-card-content rounded-2xl">
             <div className="flex items-center justify-center gap-4 rounded-2xl">
               {TABS.map((tab, index) => (
