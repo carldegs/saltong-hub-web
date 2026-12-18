@@ -17,7 +17,18 @@ export async function GroupsSidebarMenu() {
   const { data, error } = await supabase.auth.getClaims();
 
   if (error || !data?.claims) {
-    return null;
+    return (
+      <SidebarGroup>
+        <SidebarGroupLabel>GROUPS</SidebarGroupLabel>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild>
+              <Link href="/leaderboards">Global Leaderboards</Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroup>
+    );
   }
 
   const recentGroups = await getRecentUserGroups(supabase, data.claims.sub);

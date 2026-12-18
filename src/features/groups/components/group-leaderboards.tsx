@@ -78,6 +78,7 @@ import Link from "next/link";
 import { GroupLeaderboardEntry } from "./group-leaderboard-entry";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
+import { getPublicGlobalLeaderboard } from "../public-leaderboard-action";
 
 type SaltongModeKey = keyof typeof SALTONG_CONFIG.modes;
 
@@ -95,10 +96,12 @@ export default function GroupLeaderboards({
   groupId,
   currentUserId,
   hideUnsolvedMembers,
+  publicGlobal = false,
 }: {
   groupId: string;
   currentUserId: string;
   hideUnsolvedMembers: boolean;
+  publicGlobal?: boolean;
 }) {
   const [date, setDate] = useState(new Date());
   const [selectedMode, setSelectedMode] = useState(TABS[0].mode);
@@ -133,9 +136,16 @@ export default function GroupLeaderboards({
           groupId,
           date: tab.mode === "hex" ? hexDateQueryKey : dateQueryKey,
           mode: tab.mode,
+          publicGlobal,
         },
       ],
       queryFn: async () => {
+        if (publicGlobal) {
+          return getPublicGlobalLeaderboard({
+            date: tab.mode === "hex" ? hexDateQueryKey : dateQueryKey,
+            mode: tab.mode,
+          });
+        }
         const { data, error } = await getLeaderboards(supabase, {
           groupId,
           date: tab.mode === "hex" ? hexDateQueryKey : dateQueryKey,
@@ -403,9 +413,22 @@ export default function GroupLeaderboards({
                       data={data}
                       mode={tab.mode}
                     />
-                  )) || (
-                    <LeaderboardSkeleton numItems={temporaryList?.length} />
+                  )) ||
+                    (!queries[index].isError && (
+                      <LeaderboardSkeleton numItems={temporaryList?.length} />
+                    ))}
+                  {publicGlobal && queries[index].isError && (
+                    <p className="text-muted-foreground col-span-2 text-sm">
+                      Could not load the leaderboard. Please try again later.
+                    </p>
                   )}
+                  {publicGlobal &&
+                    queries[index].isSuccess &&
+                    !tab.leaderboard?.length && (
+                      <p className="text-muted-foreground col-span-2 text-sm">
+                        No completed games for this date yet.
+                      </p>
+                    )}
                   {tab.mode === "hex" && (
                     <span className="text-sm font-bold opacity-50 hover:opacity-100">
                       * Answered from the Vault
