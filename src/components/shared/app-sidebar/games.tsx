@@ -17,6 +17,7 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
   BadgeQuestionMarkIcon,
+  TrophyIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SUDOKU_MODES } from "@/features/sudoku/config";
@@ -178,6 +179,19 @@ export function GamesSidebarMenu() {
           </SidebarMenuItem>
         </Collapsible>
       ))}
+      <SidebarMenuItem>
+        <SidebarMenuButton className="h-auto" asChild>
+          <HoverPrefetchLink
+            href="/leaderboards"
+            className="flex w-full items-center gap-3"
+          >
+            <span className="flex size-7 shrink-0 items-center justify-center">
+              <TrophyIcon className="size-5" />
+            </span>
+            <span className="text-base">Global Leaderboards</span>
+          </HoverPrefetchLink>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
     </SidebarMenu>
   );
 }

@@ -7,9 +7,7 @@ import {
   publicLeaderboardRows,
   validPublicLeaderboardRequest,
 } from "./public-leaderboard-utils";
-
-// The invite identifies the existing global group; callers cannot choose a group.
-const GLOBAL_INVITE_CODE = "UM4HRTQ4";
+import { GLOBAL_LEADERBOARD_INVITE_CODE } from "./global-leaderboard";
 
 export async function getPublicGlobalLeaderboard({
   date,
@@ -26,7 +24,7 @@ export async function getPublicGlobalLeaderboard({
   const { data: group, error: groupError } = await supabase
     .from("groups")
     .select("id")
-    .eq("inviteCode", GLOBAL_INVITE_CODE)
+    .eq("inviteCode", GLOBAL_LEADERBOARD_INVITE_CODE)
     .eq("name", "Global Leaderboards")
     .maybeSingle();
 

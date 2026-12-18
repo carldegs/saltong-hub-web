@@ -30,13 +30,14 @@ export async function getRecentUserGroups(
     groups (
       id,
       name,
-      avatarUrl
+      avatarUrl,
+      inviteCode
     )
   `
     )
     .eq("userId", userId)
     .order("joinedAt", { ascending: false })
-    .limit(3);
+    .limit(4);
 
   if (error) {
     throw new Error(error.message);

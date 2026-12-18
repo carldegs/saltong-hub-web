@@ -2,6 +2,7 @@ import HomeNavbarBrand from "@/app/components/home-navbar-brand";
 import { Navbar } from "@/components/shared/navbar";
 import { Button } from "@/components/ui/button";
 import GroupLeaderboards from "@/features/groups/components/group-leaderboards";
+import { GLOBAL_LEADERBOARD_JOIN_PATH } from "@/features/groups/global-leaderboard";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 
@@ -13,7 +14,7 @@ export const metadata = {
 export default async function GlobalLeaderboardsPage() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  const joinPath = "/j/UM4HRTQ4";
+  const joinPath = GLOBAL_LEADERBOARD_JOIN_PATH;
 
   return (
     <div className="grid min-h-dvh w-full grid-rows-[auto_auto_1fr]">
@@ -36,7 +37,7 @@ export default async function GlobalLeaderboardsPage() {
             }
           >
             {data?.claims
-              ? "Join the leaderboard"
+              ? "View or join the group"
               : "Create an account to join"}
           </Link>
         </Button>
