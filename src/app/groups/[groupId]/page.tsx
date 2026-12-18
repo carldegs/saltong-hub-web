@@ -72,7 +72,7 @@ export default async function GroupPage({ params }: GroupPageProps) {
   const isAdmin = memberData?.role === "admin";
 
   return (
-    <div className="grid h-dvh w-full grid-rows-[auto_auto_1fr]">
+    <div className="grid min-h-dvh w-full grid-rows-[auto_auto_1fr]">
       <Navbar>
         <HomeNavbarBrand />
       </Navbar>
