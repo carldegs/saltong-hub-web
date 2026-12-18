@@ -58,8 +58,8 @@ export function GlobalLeaderboardsDialogBanner({
         </p>
 
         <p className="mt-3 max-w-[28ch] text-sm leading-[1.25] font-medium tracking-[-0.02em] text-[#f3ecff] md:text-base">
-          Join the <span className="font-bold">Global Leaderboards</span> and
-          see how you rank against other players
+          Join the <span className="font-bold">Leaderboards</span> and see how
+          you rank against other players
         </p>
 
         {isAuthenticated ? (

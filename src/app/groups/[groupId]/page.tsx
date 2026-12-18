@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { canonicalUrl } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
+import { getGroupDisplayName } from "@/features/groups/global-leaderboard";
 
 interface GroupPageProps {
   params: Promise<{
@@ -31,12 +32,14 @@ export async function generateMetadata({
     };
   }
 
+  const displayName = getGroupDisplayName(group.name, group.inviteCode);
+
   return {
-    title: `${group.name} | Saltong Hub`,
-    description: `Join ${group.name} on Saltong Hub and compete with friends on group leaderboards.`,
+    title: `${displayName} | Saltong Hub`,
+    description: `Join ${displayName} on Saltong Hub and compete with friends on group leaderboards.`,
     openGraph: {
-      title: `${group.name} | Saltong Hub`,
-      description: `Join ${group.name} on Saltong Hub and compete with friends on group leaderboards.`,
+      title: `${displayName} | Saltong Hub`,
+      description: `Join ${displayName} on Saltong Hub and compete with friends on group leaderboards.`,
       type: "website",
       url: canonicalUrl(`/groups/${groupId}`),
     },
@@ -70,6 +73,7 @@ export default async function GroupPage({ params }: GroupPageProps) {
   );
 
   const isAdmin = memberData?.role === "admin";
+  const displayName = getGroupDisplayName(group.name, group.inviteCode);
 
   return (
     <div className="grid min-h-dvh w-full grid-rows-[auto_auto_1fr]">
@@ -85,7 +89,7 @@ export default async function GroupPage({ params }: GroupPageProps) {
             className="size-8"
           />
           <h4 className="w-full max-w-60 overflow-hidden text-ellipsis">
-            {group.name}
+            {displayName}
           </h4>
         </div>
         <div className="flex items-center gap-2">
@@ -97,7 +101,7 @@ export default async function GroupPage({ params }: GroupPageProps) {
             isAdmin={isAdmin}
           />
           <GroupMembersDialog
-            groupName={group.name}
+            groupName={displayName}
             groupId={groupId}
             userId={claimData.claims.sub}
             inviteCode={group.inviteCode}

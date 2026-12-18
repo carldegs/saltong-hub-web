@@ -8,6 +8,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { getRecentUserGroups } from "@/features/groups/queries/get-group";
+import { GLOBAL_LEADERBOARD_INVITE_CODE } from "@/features/groups/global-leaderboard";
 import { createClient } from "@/lib/supabase/server";
 import { ChevronRightIcon, PlusCircleIcon } from "lucide-react";
 import Link from "next/link";
@@ -35,25 +36,30 @@ export async function GroupsSidebarMenu() {
         </Link>
       </SidebarGroupAction>
       <SidebarMenu className="gap-0">
-        {recentGroups.map(({ avatarUrl, id, name }) => (
-          <SidebarMenuItem key={id}>
-            <SidebarMenuButton className="h-auto py-1.5" asChild>
-              <Link
-                href={`/groups/${id}`}
-                className="flex w-full items-center gap-3"
-                prefetch={false}
-              >
-                <ProfileAvatar
-                  path={avatarUrl ?? ""}
-                  fallback={name}
-                  profileType="group"
-                  className="size-4"
-                />
-                <span className="text-sm">{name}</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        ))}
+        {recentGroups
+          .filter(
+            (group) => group.inviteCode !== GLOBAL_LEADERBOARD_INVITE_CODE
+          )
+          .slice(0, 3)
+          .map(({ avatarUrl, id, name }) => (
+            <SidebarMenuItem key={id}>
+              <SidebarMenuButton className="h-auto py-1.5" asChild>
+                <Link
+                  href={`/groups/${id}`}
+                  className="flex w-full items-center gap-3"
+                  prefetch={false}
+                >
+                  <ProfileAvatar
+                    path={avatarUrl ?? ""}
+                    fallback={name}
+                    profileType="group"
+                    className="size-4"
+                  />
+                  <span className="text-sm">{name}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
         <SidebarMenuItem>
           <SidebarMenuButton className="h-auto py-1.5" asChild>
             <Link

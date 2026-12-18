@@ -20,6 +20,7 @@ import { createClient } from "@/lib/supabase/server";
 import { canonicalUrl } from "@/lib/seo";
 import JoinGroupButton from "./join-group-button";
 import { Metadata } from "next";
+import { getGroupDisplayName } from "@/features/groups/global-leaderboard";
 
 interface JoinGroupPageProps {
   params: Promise<{
@@ -39,12 +40,14 @@ export async function generateMetadata({
     };
   }
 
+  const displayName = getGroupDisplayName(group.name, inviteCode);
+
   return {
-    title: `Join ${group.name} | Saltong Hub`,
-    description: `Join ${group.name} and compete with other players on Saltong Hub's group leaderboards.`,
+    title: `Join ${displayName} | Saltong Hub`,
+    description: `Join ${displayName} and compete with other players on Saltong Hub's group leaderboards.`,
     openGraph: {
-      title: `Join ${group.name} | Saltong Hub`,
-      description: `Join ${group.name} on Saltong Hub.`,
+      title: `Join ${displayName} | Saltong Hub`,
+      description: `Join ${displayName} on Saltong Hub.`,
       type: "website",
       url: canonicalUrl(`/j/${inviteCode}`),
     },
@@ -56,6 +59,7 @@ export default async function JoinGroupPage({ params }: JoinGroupPageProps) {
   const { inviteCode } = await params;
 
   const { group, claims, isMember } = await getGroupByInviteCode(inviteCode);
+  const displayName = getGroupDisplayName(group.name, inviteCode);
 
   const { profile, isTemporaryProfile, avatarOptions } = claims
     ? ((await getProfileFormData(supabase, claims)) ?? {})
@@ -88,7 +92,7 @@ export default async function JoinGroupPage({ params }: JoinGroupPageProps) {
                 You&apos;re invited to join the group
               </EmptyDescription>
               <EmptyTitle className="text-xl font-bold">
-                {group.name}
+                {displayName}
               </EmptyTitle>
               <EmptyDescription className="mt-0.5">
                 <span className="flex items-center justify-center">

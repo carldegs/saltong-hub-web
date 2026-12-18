@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUserGroups } from "@/features/groups/queries/get-group";
 import GroupListScreen from "@/features/groups/components/group-list-screen";
+import { GLOBAL_LEADERBOARD_INVITE_CODE } from "@/features/groups/global-leaderboard";
 import { Navbar } from "@/components/shared/navbar";
 import { canonicalUrl } from "@/lib/seo";
 import HomeNavbarBrand from "../components/home-navbar-brand";
@@ -39,7 +40,11 @@ export default async function GroupsPage() {
         <HomeNavbarBrand />
       </Navbar>
       <div className="mx-auto flex w-full max-w-[1800px] items-center justify-between gap-2 px-4 py-4">
-        <GroupListScreen groups={groups} />
+        <GroupListScreen
+          groups={groups.filter(
+            (group) => group.inviteCode !== GLOBAL_LEADERBOARD_INVITE_CODE
+          )}
+        />
       </div>
     </div>
   );

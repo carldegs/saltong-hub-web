@@ -24,6 +24,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLeaderboards } from "@/features/groups/hooks/use-leaderboards";
 import { getUserGroups } from "@/features/groups/queries/get-group";
+import { getGroupDisplayName } from "@/features/groups/global-leaderboard";
 import { createClient } from "@/lib/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
@@ -270,7 +271,8 @@ export default function GroupLeaderboardsCard({
 
   const visibleLeaderboards = useMemo(() => {
     const saltongLeaderboards = leaderboards as
-      SaltongLeaderboardEntry[] | undefined;
+      | SaltongLeaderboardEntry[]
+      | undefined;
 
     if (!selectedGroup?.hideUnsolvedMembers) {
       return saltongLeaderboards;
@@ -368,7 +370,7 @@ export default function GroupLeaderboardsCard({
                         profileType="group"
                         className="mr-2 size-4"
                       />
-                      {group.name}
+                      {getGroupDisplayName(group.name, group.inviteCode)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -377,7 +379,7 @@ export default function GroupLeaderboardsCard({
           )}
           <span className="text-lg font-semibold tracking-tight">
             {groupList?.length === 1 && selectedGroup
-              ? `${selectedGroup.name} `
+              ? `${getGroupDisplayName(selectedGroup.name, selectedGroup.inviteCode)} `
               : ""}
           </span>
         </div>

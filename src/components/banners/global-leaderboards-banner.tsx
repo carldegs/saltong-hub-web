@@ -51,8 +51,8 @@ export default function GlobalLeaderboardsBanner() {
             </p>
 
             <p className="mt-4 max-w-[26ch] text-base leading-[1.2] font-medium tracking-[-0.03em] text-[#f3ecff] @md:max-w-[22ch] @md:text-lg @xl:max-w-3xl @xl:text-[1.35rem] @xl:leading-tight">
-              Join the <span className="font-bold">Global Leaderboards</span>{" "}
-              and see how you rank against other players
+              Join the <span className="font-bold">Leaderboards</span> and see
+              how you rank against other players
             </p>
 
             <Button
