@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 export function GlassDistortionFilterDefs() {
   return (
     <svg aria-hidden="true" style={{ display: "none" }}>
@@ -51,5 +53,29 @@ export function GlassDistortionFilterDefs() {
         />
       </filter>
     </svg>
+  );
+}
+
+export function GlassLayers({
+  tintClassName,
+  hideShine = false,
+}: {
+  tintClassName?: string;
+  hideShine?: boolean;
+}) {
+  return (
+    <>
+      <div aria-hidden="true" className="glass-card-effect rounded-[inherit]" />
+      <div
+        aria-hidden="true"
+        className={cn("glass-card-tint rounded-[inherit]", tintClassName)}
+      />
+      {!hideShine && (
+        <div
+          aria-hidden="true"
+          className="glass-card-shine rounded-[inherit]"
+        />
+      )}
+    </>
   );
 }

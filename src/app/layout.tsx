@@ -18,6 +18,7 @@ import { ReactQueryClientProvider } from "@/components/providers/react-query-cli
 import GoogleAdSense from "@/components/ads/adsense";
 import { ConsentManager } from "./consent-manager";
 import { SITE_URL } from "@/lib/seo";
+import { GlassDistortionFilterDefs } from "@/components/shared/glass-distortion-filter";
 import { AppFooter } from "@/components/shared/app-footer";
 
 const APP_NAME = "Saltong Hub";
@@ -76,6 +77,7 @@ export default async function RootLayout({
       <body
         className={cn("bg-background font-sans antialiased", fontSans.variable)}
       >
+        <GlassDistortionFilterDefs />
         <ConsentManager>
           <ReactQueryClientProvider>
             <ThemeProvider

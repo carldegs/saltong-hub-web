@@ -449,12 +449,18 @@
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 2.2);
 }
 
+.glass-card-effect,
+.glass-card-tint,
+.glass-card-shine {
+  pointer-events: none;
+}
+
 .glass-card-effect {
   position: absolute;
   z-index: 0;
   inset: 0;
 
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(var(--glass-blur, 3px));
   filter: url(#glass-distortion);
   overflow: hidden;
   isolation: isolate;
@@ -464,12 +470,15 @@
   z-index: 1;
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.25);
+  background-color: rgba(255, 255, 255, var(--glass-tint-opacity, 0.25));
 }
 
 .dark {
   .glass-card-tint {
-    background: rgba(100, 100, 100, 0.25);
+    background-color: rgba(
+      var(--glass-dark-tint, 100, 100, 100),
+      var(--glass-tint-opacity, 0.25)
+    );
   }
 }
 
