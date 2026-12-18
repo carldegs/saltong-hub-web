@@ -1,7 +1,10 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { triggerSuccessConfetti } from "@/features/saltong/components/results/utils";
+import {
+  stopSuccessSnow,
+  triggerSuccessConfetti,
+} from "@/features/saltong/components/results/utils";
 import { cn } from "@/lib/utils";
 import { getDurationString } from "@/utils/time";
 import { DeleteIcon, Trash2Icon, TrophyIcon } from "lucide-react";
@@ -256,6 +259,10 @@ export default function PlayArea({
     slot: "first",
   });
   const [resultsOpen, setResultsOpen] = useState(false);
+
+  useEffect(() => {
+    if (resultsOpen) return () => stopSuccessSnow();
+  }, [resultsOpen]);
   const [startedAt, setStartedAt] = useState(() => new Date().toISOString());
   const [completedAt, setCompletedAt] = useState<string | null>(null);
   const [hasLoadedStoredState, setHasLoadedStoredState] = useState(false);

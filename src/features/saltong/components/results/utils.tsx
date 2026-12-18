@@ -1,9 +1,76 @@
 import confetti from "canvas-confetti";
 import { confettiColors } from "./summary-screen";
 
-export const triggerSuccessConfetti = () => {
-  const end = Date.now() + 3000;
+let stopSnow: (() => void) | undefined;
 
+export const stopSuccessSnow = () => stopSnow?.();
+
+export const triggerSuccessConfetti = () => {
+  if (new Date().getMonth() === 11) {
+    if (
+      stopSnow ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const canvas = document.createElement("canvas");
+    Object.assign(canvas.style, {
+      position: "fixed",
+      inset: "0",
+      width: "100vw",
+      height: "100vh",
+      pointerEvents: "none",
+      zIndex: "100",
+      filter: "drop-shadow(0 1px 2px rgba(50, 75, 95, 0.5))",
+      transition: "opacity 600ms ease-out",
+    });
+    document.body.appendChild(canvas);
+    const snowConfetti = confetti.create(canvas, {
+      resize: true,
+      disableForReducedMotion: true,
+    });
+    let stopped = false;
+    stopSnow = () => {
+      stopped = true;
+      stopSnow = undefined;
+      canvas.style.opacity = "0";
+      window.setTimeout(() => {
+        snowConfetti.reset();
+        canvas.remove();
+      }, 600);
+    };
+
+    const snow = (frame = 0) => {
+      if (stopped) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        stopSuccessSnow();
+        return;
+      }
+
+      if (frame % 4 === 0) {
+        snowConfetti({
+          particleCount: 2,
+          startVelocity: 0,
+          gravity: 0.35 + Math.random() * 0.5,
+          drift: (Math.random() - 0.5) * 0.4,
+          ticks: 1200,
+          scalar: 0.8,
+          flat: true,
+          shapes: ["circle"],
+          colors: ["#ffffff", "#f5faff", "#e8f4ff"],
+          origin: { x: Math.random(), y: -0.05 },
+          disableForReducedMotion: true,
+        });
+      }
+
+      requestAnimationFrame(() => snow(frame + 1));
+    };
+
+    snow();
+    return;
+  }
+
+  const end = Date.now() + 3000;
   const config: confetti.Options = {
     particleCount: 4,
     spread: 55,
