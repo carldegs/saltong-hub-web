@@ -7,8 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Global Leaderboards",
-  description: "See how players are doing on the Saltong global leaderboards.",
+  title: "Leaderboards",
+  description: "See how players are doing on the Saltong leaderboards.",
 };
 
 export default async function GlobalLeaderboardsPage() {
@@ -21,14 +21,9 @@ export default async function GlobalLeaderboardsPage() {
       <Navbar>
         <HomeNavbarBrand />
       </Navbar>
-      <div className="mx-auto flex w-full max-w-[1800px] flex-wrap items-center justify-between gap-4 px-8 py-4">
-        <div>
-          <h1 className="text-xl font-bold">Global Leaderboards</h1>
-          <p className="text-muted-foreground text-sm">
-            See how the community is playing today.
-          </p>
-        </div>
-        <Button asChild>
+      <div className="mx-auto flex w-full max-w-xl flex-col items-start gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl font-bold">Leaderboards</h1>
+        <Button asChild className="w-full sm:w-auto">
           <Link
             href={
               data?.claims

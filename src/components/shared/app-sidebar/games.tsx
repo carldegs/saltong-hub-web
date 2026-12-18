@@ -188,7 +188,7 @@ export function GamesSidebarMenu() {
             <span className="flex size-7 shrink-0 items-center justify-center">
               <TrophyIcon className="size-5" />
             </span>
-            <span className="text-base">Global Leaderboards</span>
+            <span className="text-base">Leaderboards</span>
           </HoverPrefetchLink>
         </SidebarMenuButton>
       </SidebarMenuItem>

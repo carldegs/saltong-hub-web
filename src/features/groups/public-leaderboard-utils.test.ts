@@ -3,12 +3,21 @@ import {
   publicLeaderboardRows,
   validPublicLeaderboardRequest,
 } from "./public-leaderboard-utils";
+import { getGroupDisplayName } from "./global-leaderboard";
 import type {
   SaltongLeaderboardEntry,
   HexLeaderboardEntry,
 } from "./queries/get-leaderboards";
 
 describe("public global leaderboard", () => {
+  it("renames only the global group for display", () => {
+    expect(getGroupDisplayName("Global Leaderboards", "UM4HRTQ4")).toBe(
+      "Leaderboards"
+    );
+    expect(getGroupDisplayName("Global Leaderboards", "OTHER")).toBe(
+      "Global Leaderboards"
+    );
+  });
   it("only accepts supported games and valid non-future dates", () => {
     expect(
       validPublicLeaderboardRequest("2026-12-18", "classic", "2026-12-18")
