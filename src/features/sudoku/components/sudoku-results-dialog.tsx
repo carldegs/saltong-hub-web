@@ -22,13 +22,14 @@ import ResultShareButtons from "@/features/game-registry/components/result-share
 import ContributeItem from "@/features/saltong/components/results/contribute-item";
 import { HighlightCardWrapper } from "@/features/saltong/components/results/highlight-card-wrapper";
 import { TimeCard } from "@/features/saltong/components/results/time-card";
+import { stopSuccessSnow } from "@/features/saltong/components/results/utils";
 import { sendEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { useModalStore } from "@/providers/modal/modal-provider";
 import { getDurationString } from "@/utils/time";
 import { PlayIcon } from "lucide-react";
 import Link from "next/link";
-import { ReactNode, useMemo } from "react";
+import { ReactNode, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { SUDOKU_CONFIG } from "../config";
 import { getSudokuGamePath } from "../paths";
@@ -182,6 +183,10 @@ export default function SudokuResultsDialog({
   const modeConfig = SUDOKU_CONFIG.modes[mode];
   const elapsedMs = getElapsedMs({ startedAt, completedAt });
   const elapsedText = getDurationString(elapsedMs) || "0s";
+
+  useEffect(() => {
+    if (isOpen) return () => stopSuccessSnow();
+  }, [isOpen]);
 
   const shareDetails = useMemo(() => {
     const title = `Sudoku ${modeConfig.displayName} #${roundId}`;

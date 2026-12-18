@@ -20,7 +20,11 @@ import { useEffect } from "react";
 import { useSaltongUserRound } from "../../hooks/user-round";
 import { useSaltongUserStats } from "../../hooks/user-stats";
 import ShareButtons from "./share-buttons";
-import { triggerFailureConfetti, triggerSuccessConfetti } from "./utils";
+import {
+  stopSuccessSnow,
+  triggerFailureConfetti,
+  triggerSuccessConfetti,
+} from "./utils";
 import { TimeCard } from "./time-card";
 import { TurnCard } from "./turn-card";
 import { NavbarBrand } from "@/components/shared/navbar";
@@ -82,6 +86,10 @@ export default function ResultsDialog({
       }
     }
   }, [isOpen, userRoundData?.isCorrect]);
+
+  useEffect(() => {
+    if (isOpen) return () => stopSuccessSnow();
+  }, [isOpen]);
 
   return (
     <Sheet open={isOpen} onOpenChange={handleOpenChange}>
