@@ -3,6 +3,10 @@ import { MemberRow } from "@/components/shared/member-row";
 import { cn } from "@/lib/utils";
 import { XIcon } from "lucide-react";
 import {
+  formatLeaderboardDuration,
+  leaderboardDurationSeconds,
+} from "../leaderboard-duration";
+import {
   HexLeaderboardEntry,
   SaltongLeaderboardEntry,
 } from "../queries/get-leaderboards";
@@ -10,15 +14,22 @@ import {
 interface GroupLeaderboardEntryProps {
   data: HexLeaderboardEntry | SaltongLeaderboardEntry;
   mode: string;
+  isTimeTiebreaker?: boolean;
 }
 
 export function GroupLeaderboardEntry({
   data,
   mode,
+  isTimeTiebreaker = false,
 }: GroupLeaderboardEntryProps) {
   const isHex = mode === "hex";
   const hexData = data as HexLeaderboardEntry;
   const saltongData = data as SaltongLeaderboardEntry;
+  const elapsedSeconds =
+    !isHex && saltongData.solvedTurn
+      ? (saltongData.elapsedSeconds ??
+        leaderboardDurationSeconds(saltongData.startedAt, saltongData.endedAt))
+      : null;
 
   return (
     <React.Fragment>
@@ -32,7 +43,20 @@ export function GroupLeaderboardEntry({
             : !saltongData.endedAt
         }
       />
-      <div className="flex items-center justify-end">
+      <div className="flex items-center justify-end gap-2">
+        {elapsedSeconds !== null && (
+          <span
+            className={cn(
+              "text-sm whitespace-nowrap tabular-nums",
+              isTimeTiebreaker
+                ? "text-card-foreground font-semibold"
+                : "text-muted-foreground"
+            )}
+            aria-label={`Elapsed solve time: ${formatLeaderboardDuration(elapsedSeconds)}`}
+          >
+            {formatLeaderboardDuration(elapsedSeconds)}
+          </span>
+        )}
         {isHex ? (
           <>
             <div
