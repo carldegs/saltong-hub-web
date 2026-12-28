@@ -411,6 +411,16 @@ export default function GroupLeaderboards({
                       key={data.userId}
                       data={data}
                       mode={tab.mode}
+                      isTimeTiebreaker={
+                        tab.mode !== "hex" &&
+                        !!(data as SaltongLeaderboardEntry).solvedTurn &&
+                        !!tab.leaderboard?.some(
+                          (other) =>
+                            other.userId !== data.userId &&
+                            (other as SaltongLeaderboardEntry).solvedTurn ===
+                              (data as SaltongLeaderboardEntry).solvedTurn
+                        )
+                      }
                     />
                   )) ||
                     (!queries[index].isError && (

@@ -1,3 +1,4 @@
+import { leaderboardDurationSeconds } from "./leaderboard-duration";
 import {
   HexLeaderboardEntry,
   SaltongLeaderboardEntry,
@@ -49,14 +50,27 @@ export function publicLeaderboardRows(
   }
   return (rows as SaltongLeaderboardEntry[])
     .filter((row) => !!row.endedAt)
-    .map(({ userId, username, displayName, avatarUrl, solvedTurn }) => ({
-      userId,
-      username,
-      displayName,
-      avatarUrl,
-      solvedTurn,
-      endedAt: "completed",
-      role: "",
-      startedAt: "",
-    }));
+    .map(
+      ({
+        userId,
+        username,
+        displayName,
+        avatarUrl,
+        solvedTurn,
+        startedAt,
+        endedAt,
+      }) => ({
+        userId,
+        username,
+        displayName,
+        avatarUrl,
+        solvedTurn,
+        elapsedSeconds: solvedTurn
+          ? leaderboardDurationSeconds(startedAt, endedAt)
+          : null,
+        endedAt: "completed",
+        role: "",
+        startedAt: "",
+      })
+    );
 }

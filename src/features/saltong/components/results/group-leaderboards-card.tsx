@@ -418,6 +418,14 @@ export default function GroupLeaderboardsCard({
                   key={data.userId}
                   data={data}
                   mode={mode}
+                  isTimeTiebreaker={
+                    !!data.solvedTurn &&
+                    !!visibleLeaderboards?.some(
+                      (other) =>
+                        other.userId !== data.userId &&
+                        other.solvedTurn === data.solvedTurn
+                    )
+                  }
                 />
               ))}
             </div>

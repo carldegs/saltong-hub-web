@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Database } from "@/lib/supabase/types";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
+import { sortLeaderboardBySolveTime } from "../leaderboard-duration";
 
 export interface GetLeaderboardsParams {
   groupId: string;
@@ -10,7 +11,9 @@ export interface GetLeaderboardsParams {
 }
 
 export type SaltongLeaderboardEntry =
-  Database["public"]["Functions"]["get_group_members_rounds"]["Returns"][number];
+  Database["public"]["Functions"]["get_group_members_rounds"]["Returns"][number] & {
+    elapsedSeconds?: number | null;
+  };
 export type HexLeaderboardEntry =
   Database["public"]["Functions"]["get_group_members_hex_rounds"]["Returns"][number];
 
@@ -18,7 +21,7 @@ export type LeaderboardEntry<TMode extends string> = TMode extends "hex"
   ? HexLeaderboardEntry
   : SaltongLeaderboardEntry;
 
-export function getLeaderboards(
+export async function getLeaderboards(
   client: SupabaseClient<Database>,
   params: GetLeaderboardsParams
 ) {
@@ -29,11 +32,15 @@ export function getLeaderboards(
     });
   }
 
-  return client.rpc("get_group_members_rounds", {
+  const result = await client.rpc("get_group_members_rounds", {
     p_group: params.groupId,
     p_mode: params.mode,
     p_date: params.date,
   });
+  return {
+    ...result,
+    data: result.data ? sortLeaderboardBySolveTime(result.data) : result.data,
+  };
 }
 
 export const getCachedLeaderboards = cache(

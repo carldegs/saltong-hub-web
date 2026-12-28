@@ -23,19 +23,15 @@ export default async function GlobalLeaderboardsPage() {
       </Navbar>
       <div className="mx-auto flex w-full max-w-xl flex-col items-start gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-xl font-bold">Leaderboards</h1>
-        <Button asChild className="w-full sm:w-auto">
-          <Link
-            href={
-              data?.claims
-                ? joinPath
-                : `/auth?signup=1&returnTo=${encodeURIComponent(joinPath)}`
-            }
-          >
-            {data?.claims
-              ? "View or join the group"
-              : "Create an account to join"}
-          </Link>
-        </Button>
+        {!data?.claims && (
+          <Button asChild className="w-full sm:w-auto">
+            <Link
+              href={`/auth?signup=1&returnTo=${encodeURIComponent(joinPath)}`}
+            >
+              Create an account to join
+            </Link>
+          </Button>
+        )}
       </div>
       <GroupLeaderboards
         groupId="global"

@@ -54,6 +54,22 @@ describe("public global leaderboard", () => {
     expect(JSON.stringify(results)).not.toContain("admin");
   });
 
+  it("exposes elapsed time without exposing timestamps", () => {
+    const row: SaltongLeaderboardEntry = {
+      userId: "1",
+      username: "player",
+      displayName: "Player",
+      avatarUrl: "avatar",
+      role: "member",
+      startedAt: "2026-12-18T10:00:00Z",
+      endedAt: "2026-12-18T10:02:14Z",
+      solvedTurn: 3,
+    };
+    const [result] = publicLeaderboardRows([row], "classic");
+    expect(result).toMatchObject({ elapsedSeconds: 134 });
+    expect(JSON.stringify(result)).not.toContain("2026-12-18T10:");
+  });
+
   it("omits hex players without scores", () => {
     const row: HexLeaderboardEntry = {
       userId: "1",
