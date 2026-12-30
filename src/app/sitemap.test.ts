@@ -20,6 +20,12 @@ describe("sitemap", () => {
     );
   });
 
+  it("submits the Balita of the Week landing page", () => {
+    expect(sitemap()).toContainEqual(
+      expect.objectContaining({ url: "https://saltong.com/balita" })
+    );
+  });
+
   it("marks the homepage as updated with the latest site release", () => {
     expect(sitemap()).toContainEqual(
       expect.objectContaining({

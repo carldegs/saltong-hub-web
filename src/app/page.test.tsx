@@ -17,7 +17,7 @@ vi.mock("./components/home-navbar-brand", () => ({
 vi.mock("@/components/banners/create-account-banner", () => ({
   default: () => createElement("div"),
 }));
-vi.mock("@/components/banners/numbers-games-banner", () => ({
+vi.mock("@/components/banners/balita-banner", () => ({
   default: () => createElement("div"),
 }));
 vi.mock("@/components/shared/navbar", () => ({

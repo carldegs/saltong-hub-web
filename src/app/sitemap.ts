@@ -6,6 +6,7 @@ import { GAME_GUIDES } from "@/features/game-guides/config";
 const baseUrl = SITE_URL;
 const FILIPINO_WORDLE_LAST_MODIFIED = new Date("2026-08-21T00:00:00.000Z");
 const SITE_LAST_MODIFIED = new Date("2026-09-09T00:00:00.000Z");
+const BALITA_LAST_MODIFIED = new Date("2026-12-31T00:00:00.000Z");
 const GAME_ROUTES_LAST_MODIFIED = new Date("2026-08-21T00:00:00.000Z");
 
 // Play game variants
@@ -59,6 +60,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: FILIPINO_WORDLE_LAST_MODIFIED,
       changeFrequency: "monthly" as const,
       priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/balita`,
+      lastModified: BALITA_LAST_MODIFIED,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     },
     {
       url: `${baseUrl}/how-to-play`,
