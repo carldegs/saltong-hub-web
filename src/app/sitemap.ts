@@ -7,6 +7,7 @@ const baseUrl = SITE_URL;
 const FILIPINO_WORDLE_LAST_MODIFIED = new Date("2026-08-21T00:00:00.000Z");
 const SITE_LAST_MODIFIED = new Date("2026-09-09T00:00:00.000Z");
 const GAME_ROUTES_LAST_MODIFIED = new Date("2026-08-21T00:00:00.000Z");
+const POLICIES_LAST_MODIFIED = new Date("2026-12-30T00:00:00.000Z");
 
 // Play game variants
 const playVariants = ["", "mini", "max", "hex", "sudoku", "mathinik"];
@@ -87,25 +88,31 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/policies`,
-      lastModified: SITE_LAST_MODIFIED,
+      lastModified: POLICIES_LAST_MODIFIED,
       changeFrequency: "yearly" as const,
       priority: 0.3,
     },
     {
       url: `${baseUrl}/policies/privacy`,
-      lastModified: SITE_LAST_MODIFIED,
+      lastModified: POLICIES_LAST_MODIFIED,
       changeFrequency: "yearly" as const,
       priority: 0.3,
     },
     {
       url: `${baseUrl}/policies/terms`,
-      lastModified: SITE_LAST_MODIFIED,
+      lastModified: POLICIES_LAST_MODIFIED,
       changeFrequency: "yearly" as const,
       priority: 0.3,
     },
     {
       url: `${baseUrl}/policies/cookies`,
-      lastModified: SITE_LAST_MODIFIED,
+      lastModified: POLICIES_LAST_MODIFIED,
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    },
+    {
+      url: `${baseUrl}/policies/ai`,
+      lastModified: POLICIES_LAST_MODIFIED,
       changeFrequency: "yearly" as const,
       priority: 0.3,
     },

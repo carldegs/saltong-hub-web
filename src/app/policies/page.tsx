@@ -19,7 +19,7 @@ import {
 export const metadata: Metadata = {
   title: "Policies | Saltong Hub",
   description:
-    "Review our privacy policy, cookie policy, and terms of service for Saltong Hub.",
+    "Read Saltong Hub’s privacy policy, cookie policy, terms of service, and how we use AI.",
   openGraph: {
     title: "Policies - Saltong Hub",
     description: "Review our policies and terms for using Saltong Hub.",
@@ -41,7 +41,7 @@ export default function PoliciesPage() {
               Policies
             </CardTitle>
             <CardDescription className="-mt-1">
-              Review our policies and terms
+              Read our policies and learn how we use AI
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col px-0">
@@ -55,6 +55,9 @@ export default function PoliciesPage() {
               </SettingsSectionItemLink>
               <SettingsSectionItemLink href="/policies/terms">
                 Terms and Conditions
+              </SettingsSectionItemLink>
+              <SettingsSectionItemLink href="/policies/ai">
+                How we use AI
               </SettingsSectionItemLink>
             </SettingsSectionList>
           </CardContent>

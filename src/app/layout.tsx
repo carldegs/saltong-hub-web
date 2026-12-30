@@ -13,9 +13,7 @@ const fontSans = FontSans({
   variable: "--font-sans",
 });
 import { VercelToolbar } from "@vercel/toolbar/next";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { ReactQueryClientProvider } from "@/components/providers/react-query-client-providers";
-import GoogleAdSense from "@/components/ads/adsense";
 import { ConsentManager } from "./consent-manager";
 import { SITE_URL } from "@/lib/seo";
 import { GlassDistortionFilterDefs } from "@/components/shared/glass-distortion-filter";
@@ -71,9 +69,6 @@ export default async function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <GoogleAnalytics gaId="G-Q2M6YCF07C" />
-      <GoogleAdSense />
-
       <body
         className={cn("bg-background font-sans antialiased", fontSans.variable)}
       >
