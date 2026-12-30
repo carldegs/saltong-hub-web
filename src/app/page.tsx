@@ -10,7 +10,7 @@ import { SUDOKU_CONFIG } from "@/features/sudoku/config";
 import { MATHINIK_CONFIG } from "@/features/mathinik/config";
 import CreateAccountBanner from "@/components/banners/create-account-banner";
 import { pageIndexingMetadata } from "@/lib/seo";
-import NumbersGamesBanner from "@/components/banners/numbers-games-banner";
+import BalitaBanner from "@/components/banners/balita-banner";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteJsonLd } from "@/lib/structured-data";
 import { getBlogPosts } from "./patch-notes/utils";
@@ -67,7 +67,7 @@ export default async function HomePage() {
         </div>
 
         <div className="mx-auto mt-6 max-w-6xl px-4">
-          <NumbersGamesBanner />
+          <BalitaBanner />
         </div>
         <div className="@container/bot mx-auto w-full max-w-5xl space-y-8 px-4 py-8">
           <h3>All Games</h3>

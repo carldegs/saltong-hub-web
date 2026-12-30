@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/font/google", () => ({
+  DM_Serif_Display: () => ({ className: "" }),
+  Hanken_Grotesk: () => ({ className: "" }),
   DM_Sans: () => ({ className: "", variable: "" }),
 }));
 
