@@ -4,6 +4,7 @@ import UnauthorizedErrorPage from "@/app/components/unauthorized-error-page";
 import NavbarUser from "@/components/shared/navbar-user";
 import { Navbar, NavbarBrand } from "@/components/shared/navbar";
 import { Button } from "@/components/ui/button";
+import { areCheckedSavesEnabled } from "@/lib/feature-switches";
 import { createClient } from "@/lib/supabase/server";
 import { playPageBackgroundVariants } from "@/components/shared/play-page-background";
 import { ComponentProps } from "react";
@@ -107,6 +108,8 @@ export default async function SudokuGamePage({
               mode={mode}
               date={date}
               roundId={roundId}
+              userId={claimsData?.claims?.sub}
+              checkedSaves={areCheckedSavesEnabled()}
             />
           </div>
         </div>
