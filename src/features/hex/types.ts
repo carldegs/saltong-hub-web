@@ -4,7 +4,11 @@ export type HexRound = Tables<"saltong-hex-rounds">;
 
 export type HexRoundPrimaryKeys = Pick<HexRound, "date">;
 
-export type HexUserRound = Tables<"saltong-hex-user-rounds">;
+/** The times are only used in the database, to award badges. */
+export type HexUserRound = Omit<
+  Tables<"saltong-hex-user-rounds">,
+  "magalingAt" | "magalingLiveAt" | "bathalaLiveAt" | "livePangramTimes"
+>;
 
 export type TransformedHexUserRound = Omit<HexUserRound, "guessedWords"> & {
   guessedWords: string[];
