@@ -32,7 +32,7 @@ export default function ResultPlayMoreCard({
   const { saltong, games } = getResultDialogFeaturedGameList(currentGameId);
   const isSaltongResult = saltong.some((game) => game.isVault);
 
-  function renderGame(game: (typeof games)[number]) {
+  function renderGame(game: (typeof games)[number], compact = false) {
     const title = game.isVault ? `${game.displayName} Vault` : game.displayName;
     const description = game.isVault
       ? `Play previous rounds of ${game.displayName}`
@@ -40,7 +40,11 @@ export default function ResultPlayMoreCard({
 
     return (
       <li key={game.id}>
-        <Item variant="muted" size="sm" className="rounded-lg">
+        <Item
+          variant={compact ? "default" : "muted"}
+          size="sm"
+          className={compact ? "px-3 py-1" : "rounded-lg"}
+        >
           <ItemMedia className="relative">
             <Image src={game.icon} alt="" width={36} height={36} />
             {game.isVault && (
@@ -55,7 +59,7 @@ export default function ResultPlayMoreCard({
               {title}
               {game.isNew && <NewFeatureBadge />}
             </ItemTitle>
-            <ItemDescription>{description}</ItemDescription>
+            {!compact && <ItemDescription>{description}</ItemDescription>}
           </ItemContent>
           <ItemActions>
             <Button size="sm" asChild className="font-bold">
@@ -114,20 +118,18 @@ export default function ResultPlayMoreCard({
         <CardContent className="space-y-2">
           {leadingItems}
           <ul className="space-y-2">
-            <li>
-              <h3 className="text-muted-foreground mb-2 text-sm font-medium">
+            <li className="bg-muted/50 rounded-lg py-2">
+              <h3 className="text-primary px-3 pb-1 text-sm font-medium">
                 Saltong
               </h3>
-              <ul className="border-border space-y-2 border-l pl-2">
-                {saltong.map(renderGame)}
-              </ul>
+              <ul>{saltong.map((game) => renderGame(game, true))}</ul>
             </li>
-            {games.map(renderGame)}
+            {games.map((game) => renderGame(game))}
             <li className="pt-2">
               <h3 className="text-muted-foreground mb-2 text-sm font-medium">
                 Other Games
               </h3>
-              <ul className="border-border space-y-2 border-l pl-2">
+              <ul className="space-y-2">
                 {getOtherGames("results_games").map((game) => (
                   <li key={game.name}>
                     <Item

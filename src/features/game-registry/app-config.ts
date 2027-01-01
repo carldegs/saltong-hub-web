@@ -11,16 +11,20 @@ export type FeaturedGame = Pick<
   id: string;
 };
 
-export const RESULTS_DIALOG_SALTONG_GAMES = Object.values(
-  SALTONG_CONFIG.modes
-).map(({ displayName, icon, colorScheme, path, mode, blurb }) => ({
-  id: mode,
-  displayName,
-  icon,
-  colorScheme,
-  path: `/play${path}`,
-  blurb,
-})) satisfies FeaturedGame[];
+export const RESULTS_DIALOG_SALTONG_GAMES = (
+  ["classic", "max", "mini"] as const
+).map((mode) => {
+  const { displayName, icon, colorScheme, path, blurb } =
+    SALTONG_CONFIG.modes[mode];
+  return {
+    id: mode,
+    displayName,
+    icon,
+    colorScheme,
+    path: `/play${path}`,
+    blurb,
+  };
+}) satisfies FeaturedGame[];
 
 export const RESULTS_DIALOG_FEATURED_GAME_LIST = [
   {

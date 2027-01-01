@@ -17,8 +17,8 @@ describe("ResultPlayMoreCard", () => {
       "Play More Games",
       "Saltong</h3>",
       "Saltong Classic Vault",
-      "Saltong Mini",
       "Saltong Max",
+      "Saltong Mini",
       "Saltong Hex",
       "Mathinik",
       "Sudoku",
@@ -37,6 +37,10 @@ describe("ResultPlayMoreCard", () => {
     expect(markup).toContain("utm_content=results_banner");
     expect(markup).toContain("utm_content=results_games");
     expect(markup).toContain('href="/play/vault"');
+    expect(markup).not.toContain("Play previous rounds of Saltong Classic");
+    expect(markup).not.toContain("four-letter word");
+    expect(markup).not.toContain("seven-letter word");
+    expect(markup).not.toContain("border-l");
   });
 
   it("keeps the new badges and Sudoku’s next difficulty option", () => {

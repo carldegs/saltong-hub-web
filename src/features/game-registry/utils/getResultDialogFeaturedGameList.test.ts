@@ -5,7 +5,7 @@ describe("getResultDialogFeaturedGameList", () => {
   it("groups the Saltong modes ahead of Hex, Mathinik, and Sudoku", () => {
     const { saltong, games } = getResultDialogFeaturedGameList("classic");
 
-    expect(saltong.map((game) => game.id)).toEqual(["classic", "mini", "max"]);
+    expect(saltong.map((game) => game.id)).toEqual(["classic", "max", "mini"]);
     expect(saltong[0]).toMatchObject({ href: "/play/vault", isVault: true });
     expect(games.map((game) => game.id)).toEqual(["hex", "mathinik", "sudoku"]);
     expect(games.filter((game) => game.isNew).map((game) => game.id)).toEqual([
