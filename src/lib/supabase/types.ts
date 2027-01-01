@@ -475,7 +475,9 @@ export type Database = {
           cells: string;
           completedAt: string | null;
           date: string;
+          firstHintAt: string | null;
           hintCount: number;
+          hintTrackingAt: string | null;
           mistakeCount: number;
           mode: string;
           moveCount: number;
@@ -489,7 +491,9 @@ export type Database = {
           cells?: string;
           completedAt?: string | null;
           date: string;
+          firstHintAt?: string | null;
           hintCount?: number;
+          hintTrackingAt?: string | null;
           mistakeCount?: number;
           mode: string;
           moveCount?: number;
@@ -503,7 +507,9 @@ export type Database = {
           cells?: string;
           completedAt?: string | null;
           date?: string;
+          firstHintAt?: string | null;
           hintCount?: number;
+          hintTrackingAt?: string | null;
           mistakeCount?: number;
           mode?: string;
           moveCount?: number;
@@ -648,6 +654,15 @@ export type Database = {
         Args: { p_group: string; p_user: string };
         Returns: boolean;
       };
+      record_sudoku_hint: {
+        Args: {
+          p_date: string;
+          p_mode: string;
+          p_round_id: number;
+          p_user: string;
+        };
+        Returns: Json;
+      };
       save_hex_round: {
         Args: {
           p_date: string;
@@ -679,6 +694,15 @@ export type Database = {
           p_round_id: number;
           p_save_ref: string;
           p_started_at: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
+      start_sudoku_round: {
+        Args: {
+          p_date: string;
+          p_mode: string;
+          p_round_id: number;
           p_user: string;
         };
         Returns: Json;

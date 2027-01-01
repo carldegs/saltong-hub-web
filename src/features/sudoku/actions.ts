@@ -9,6 +9,41 @@ import { getSudokuSeed } from "./seeds";
 import type { SudokuUserRound } from "./types";
 import { getSudokuRoundIdFromDate, isSudokuDateBeforeStart } from "./utils";
 
+const roundSchema = z.object({
+  date: z.string().date(),
+  mode: z.enum(["hard", "bathala"]),
+});
+
+export type TrackedSudokuRound = z.infer<typeof roundSchema>;
+
+/** Starts tracking hints on an untouched board, for the no-hints badges. */
+export const startSudokuRound = async (input: TrackedSudokuRound) =>
+  trackSudokuRound("start_sudoku_round", input);
+
+/** Records the first hint. Call this before showing it. */
+export const recordSudokuHint = async (input: TrackedSudokuRound) =>
+  trackSudokuRound("record_sudoku_hint", input);
+
+async function trackSudokuRound(
+  event: "start_sudoku_round" | "record_sudoku_hint",
+  input: TrackedSudokuRound
+): Promise<SaveResult<unknown>> {
+  const parsed = roundSchema.safeParse(input);
+  if (!parsed.success || isSudokuDateBeforeStart(parsed.data.date)) {
+    return { ok: false, reason: "invalid" };
+  }
+  const { date, mode } = parsed.data;
+
+  return runSave((client, playerId) =>
+    client.rpc(event, {
+      p_user: playerId,
+      p_date: date,
+      p_mode: mode,
+      p_round_id: getSudokuRoundIdFromDate(date),
+    })
+  );
+}
+
 const count = z.number().int().min(0).max(100_000);
 const schema = z.object({
   date: z.string().date(),
