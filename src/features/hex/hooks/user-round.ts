@@ -7,6 +7,7 @@ import {
 } from "../types";
 import { useSupabaseClient } from "@/lib/supabase/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { readPendingHexSaves, withPendingHexSaves } from "./checked-save";
 import getHexUserRound from "../queries/getHexUserRound";
 import upsertHexUserRound from "../queries/upsertHexUserRound";
 
@@ -47,7 +48,12 @@ export function useHexUserRound(params: HexUserRoundPrimaryKeys) {
         return data;
       }
 
-      return (await getHexUserRound(supabase, params)).data;
+      const saved = (await getHexUserRound(supabase, params)).data;
+      return withPendingHexSaves(
+        saved,
+        params,
+        readPendingHexSaves(params.userId, params.date)
+      );
     },
     select: (data) => {
       if (!data) return null;
