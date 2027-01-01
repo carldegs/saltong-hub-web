@@ -5,6 +5,7 @@ import { useSupabaseClient } from "@/lib/supabase/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import getSaltongUserRound from "../queries/getSaltongUserRound";
 import upsertSaltongUserRound from "../queries/upsertSaltongUserRound";
+import { readPendingSaltongSave, withPendingSaltongSave } from "./checked-save";
 import {
   findLocalSaltongUserRound,
   upsertLocalSaltongUserRound,
@@ -39,7 +40,13 @@ export function useSaltongUserRound(params: SaltongUserRoundPrimaryKeys) {
         return findLocalSaltongUserRound(localPlayerRound, params) ?? null;
       }
 
-      return (await getSaltongUserRound(supabase, params)).data;
+      const saved = (await getSaltongUserRound(supabase, params)).data;
+      const pending = readPendingSaltongSave(
+        params.userId,
+        params.mode,
+        params.date
+      );
+      return withPendingSaltongSave(saved, pending);
     },
   });
 }

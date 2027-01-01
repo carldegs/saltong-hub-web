@@ -636,6 +636,16 @@ export type Database = {
         Args: { p_group: string; p_user: string };
         Returns: boolean;
       };
+      save_saltong_round: {
+        Args: {
+          p_date: string;
+          p_grid: string;
+          p_mode: string;
+          p_save_ref: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;

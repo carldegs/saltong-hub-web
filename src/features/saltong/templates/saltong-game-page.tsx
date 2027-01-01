@@ -22,6 +22,7 @@ import {
 import NavbarUser from "@/components/shared/navbar-user";
 import VaultButton from "../components/vault/vault-button";
 import HowToPlayDialog from "../components/how-to-play";
+import { areCheckedSavesEnabled } from "@/lib/feature-switches";
 import { cn } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
 import { gameJsonLd } from "@/lib/structured-data";
@@ -122,6 +123,7 @@ async function SaltongGamePage({
             roundData={round}
             isLive={isLive}
             userId={claimsData?.claims?.sub}
+            checkedSaves={areCheckedSavesEnabled()}
           />
         </HydrationBoundary>
       </div>
