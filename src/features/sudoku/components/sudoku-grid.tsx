@@ -7,6 +7,8 @@ import { useModalStore } from "@/providers/modal/modal-provider";
 import { LightbulbIcon, XIcon } from "lucide-react";
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import { triggerSuccessConfetti } from "@/features/saltong/components/results/utils";
+import { useResultSave } from "@/features/achievements/saves/use-result-save";
+import { saveSudokuRound, type SudokuResult } from "../actions";
 import { getSudokuHint, type SudokuHint } from "../hints";
 import useSudokuGrid from "../hooks/use-sudoku-grid";
 import { Pos, SudokuCellVisualState, SudokuMode } from "../types";
@@ -125,12 +127,17 @@ export default function SudokuGrid({
   mode,
   date,
   roundId,
+  userId,
+  checkedSaves = false,
 }: {
   puzzle: number[];
   solution: number[];
   mode: SudokuMode;
   date: string;
   roundId: number;
+  userId?: string;
+  /** Saves go through the server, which checks them and awards badges. */
+  checkedSaves?: boolean;
 }) {
   const {
     grid,
@@ -142,6 +149,7 @@ export default function SudokuGrid({
     moveCount,
     startedAt,
     completedAt,
+    isLoaded,
     isComplete,
     selectedCell,
     selectCell,
@@ -163,6 +171,14 @@ export default function SudokuGrid({
   const gridSize = Math.sqrt(grid.length);
   const cellRefs = useRef<Array<HTMLDivElement | null>>([]);
   const wasCompleteRef = useRef(isComplete);
+  const wasPlayingRef = useRef(false);
+  const saveResult = useResultSave<SudokuResult>({
+    enabled: checkedSaves && !!userId,
+    userId,
+    game: "sudoku",
+    round: `${date}:${mode}`,
+    send: (result, saveRef) => saveSudokuRound({ ...result, saveRef }),
+  });
   const confettiShownRef = useRef(false);
   const [hint, setHint] = useState<SudokuHint | null>(null);
   const selectedIndex = selectedCell
@@ -188,6 +204,35 @@ export default function SudokuGrid({
 
     wasCompleteRef.current = isComplete;
   }, [isComplete, setOpenModal]);
+
+  // Save only when the board is solved on screen. Opening a board that was
+  // solved earlier on this device, maybe by someone else, saves nothing.
+  useEffect(() => {
+    if (isComplete && wasPlayingRef.current) {
+      saveResult({
+        date,
+        mode,
+        grid: grid.map((cell) => cell.value).join(""),
+        startedAt,
+        moveCount,
+        hintCount,
+        mistakeCount,
+      });
+    }
+
+    wasPlayingRef.current = isLoaded && !isComplete;
+  }, [
+    date,
+    grid,
+    hintCount,
+    isComplete,
+    isLoaded,
+    mistakeCount,
+    mode,
+    moveCount,
+    saveResult,
+    startedAt,
+  ]);
 
   const selectCellFromUser = (pos: Pos) => {
     if (hint && (!hint.pos || !isSamePos(hint.pos, pos))) {

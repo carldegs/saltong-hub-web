@@ -945,6 +945,8 @@ const useSudokuGrid = ({
     moveCount: state.moveCount,
     startedAt: state.startedAt,
     completedAt: state.completedAt,
+    /** False until progress saved on this device has loaded. */
+    isLoaded: state.hasLoadedStoredState,
     isComplete: state.grid.every(
       (cell, index) => cell.value !== 0 && cell.value === state.solution[index]
     ),

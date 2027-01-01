@@ -4,6 +4,7 @@ import UnauthorizedErrorPage from "@/app/components/unauthorized-error-page";
 import NavbarUser from "@/components/shared/navbar-user";
 import { Navbar, NavbarBrand } from "@/components/shared/navbar";
 import { Button } from "@/components/ui/button";
+import { areCheckedSavesEnabled } from "@/lib/feature-switches";
 import { createClient } from "@/lib/supabase/server";
 import { playPageBackgroundVariants } from "@/components/shared/play-page-background";
 import { ComponentProps } from "react";
@@ -11,9 +12,8 @@ import { notFound } from "next/navigation";
 import { VaultIcon } from "lucide-react";
 import Link from "next/link";
 import { SUDOKU_CONFIG } from "../config";
-import { Grid } from "../generator";
 import { getSudokuGamePath, getSudokuVaultPath } from "../paths";
-import { getSudokuSeed } from "../seeds";
+import { getSudokuPuzzle } from "../puzzles";
 import { SudokuMode } from "../types";
 import {
   getSudokuGameDate,
@@ -65,11 +65,7 @@ export default async function SudokuGamePage({
 
   const modeConfig = getSudokuModeConfig(mode);
   const roundId = getSudokuRoundIdFromDate(date);
-  const targetSeed = getSudokuSeed(date, mode);
-  const generated = new Grid().generate({
-    seed: targetSeed,
-    removalRange: modeConfig.removalRange,
-  });
+  const generated = await getSudokuPuzzle(date, mode);
 
   return (
     <div className="grid min-h-svh w-full grid-rows-[auto_1fr]">
@@ -107,6 +103,8 @@ export default async function SudokuGamePage({
               mode={mode}
               date={date}
               roundId={roundId}
+              userId={claimsData?.claims?.sub}
+              checkedSaves={areCheckedSavesEnabled()}
             />
           </div>
         </div>
