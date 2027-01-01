@@ -34,7 +34,7 @@ import StreakCard from "./streak-card";
 import { useQuery } from "@tanstack/react-query";
 import { getProfileById } from "@/features/profiles/queries/get-profile";
 import { createClient } from "@/lib/supabase/client";
-import PlayMoreCard from "./play-more-card";
+import ResultPlayMoreCard from "@/features/game-registry/components/result-play-more-card";
 import ContributeItem from "./contribute-item";
 import { sendEvent } from "@/lib/analytics";
 
@@ -152,7 +152,7 @@ export default function ResultsDialog({
               username={profile?.username ?? "unknown"}
             />
 
-            <PlayMoreCard mode={mode as SaltongMode} />
+            <ResultPlayMoreCard currentGameId={mode} />
 
             <ContributeItem />
           </div>

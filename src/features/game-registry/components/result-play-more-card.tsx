@@ -1,9 +1,7 @@
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import BalitaBanner from "@/components/banners/balita-banner";
+import NewFeatureBadge from "@/components/shared/new-feature-badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Item,
   ItemActions,
@@ -12,109 +10,167 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import { Button } from "@/components/ui/button";
-import { PlayIcon, VaultIcon } from "lucide-react";
+import { sendEvent } from "@/lib/analytics";
+import { ArrowUpRightIcon, PlayIcon, VaultIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
+import { getOtherGames } from "../other-games";
 import { getResultDialogFeaturedGameList } from "../utils/getResultDialogFeaturedGameList";
-import { sendEvent } from "@/lib/analytics";
-import NewFeatureBadge from "@/components/shared/new-feature-badge";
-
-type FeaturedItem = {
-  id: string;
-  href: string;
-  icon: string;
-  title: string;
-  description: string;
-  isVault?: boolean;
-  isNew: boolean;
-};
 
 export default function ResultPlayMoreCard({
   currentGameId,
   currentMode,
   leadingItems = [],
+  onGameSelect,
 }: {
   currentGameId: string;
   currentMode?: string;
   leadingItems?: ReactNode[];
+  onGameSelect?: () => void;
 }) {
-  const gameList: FeaturedItem[] = getResultDialogFeaturedGameList(
-    currentGameId
-  ).map((game) => ({
-    id: game.id,
-    href: game.href,
-    icon: game.icon,
-    title: game.id === "vault" ? `${game.displayName} Vault` : game.displayName,
-    description:
-      game.id === "vault"
-        ? `Play previous rounds of ${game.displayName}`
-        : game.blurb,
-    isVault: game.id === "vault",
-    isNew: game.isNew,
-  }));
+  const { saltong, games } = getResultDialogFeaturedGameList(currentGameId);
+  const isSaltongResult = saltong.some((game) => game.isVault);
+
+  function renderGame(game: (typeof games)[number], compact = false) {
+    const title = game.isVault ? `${game.displayName} Vault` : game.displayName;
+    const description = game.isVault
+      ? `Play previous rounds of ${game.displayName}`
+      : game.blurb;
+
+    return (
+      <li key={game.id}>
+        <Item
+          variant={compact ? "default" : "muted"}
+          size="sm"
+          className={compact ? "border-0 px-3 py-1.5" : "rounded-lg"}
+        >
+          <ItemMedia className="relative">
+            <Image src={game.icon} alt="" width={36} height={36} />
+            {game.isVault && (
+              <VaultIcon
+                aria-hidden="true"
+                className="text-primary bg-muted absolute -right-1 -bottom-1 size-5 rounded-md"
+              />
+            )}
+          </ItemMedia>
+          <ItemContent className="min-w-0">
+            <ItemTitle className="text-primary flex-wrap">
+              {title}
+              {game.isNew && <NewFeatureBadge />}
+            </ItemTitle>
+            {!compact && <ItemDescription>{description}</ItemDescription>}
+          </ItemContent>
+          <ItemActions>
+            <Button
+              size="sm"
+              asChild
+              className={compact ? "h-11 font-bold" : "font-bold"}
+            >
+              <Link
+                href={game.href}
+                aria-label={`Play ${title}`}
+                prefetch={false}
+                onClick={() => {
+                  const location = "results_dialog";
+                  const action = game.isVault ? "play_vault" : "play_game";
+                  const targetGameId = game.isVault ? "vault" : game.id;
+
+                  if (isSaltongResult) {
+                    sendEvent("button_click", {
+                      location,
+                      action,
+                      ...(game.isVault
+                        ? { mode: currentGameId }
+                        : { currentMode: currentGameId, targetMode: game.id }),
+                    });
+                  } else if (currentGameId === "hex") {
+                    sendEvent("button_click", {
+                      location,
+                      action: "play_game",
+                      gameId: game.id === "classic" ? "main" : targetGameId,
+                    });
+                  } else {
+                    sendEvent("button_click", {
+                      location,
+                      action,
+                      currentGameId,
+                      currentMode,
+                      targetGameId,
+                    });
+                  }
+                  onGameSelect?.();
+                }}
+              >
+                <PlayIcon />
+                PLAY
+              </Link>
+            </Button>
+          </ItemActions>
+        </Item>
+      </li>
+    );
+  }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Play More Games</CardTitle>
-      </CardHeader>
-      <CardDescription>
-        <div className="mx-4 space-y-2">
-          {leadingItems.map((item, index) => (
-            <div key={index}>{item}</div>
-          ))}
-          {gameList.map((game) => (
-            <Item
-              variant="muted"
-              key={`${game.id}-${game.href}`}
-              className="rounded-lg"
-            >
-              <ItemMedia className={game.isVault ? "relative" : undefined}>
-                <Image
-                  src={game.icon}
-                  alt={game.title}
-                  width={42}
-                  height={42}
-                />
-                {game.isVault && (
-                  <VaultIcon className="text-primary bg-muted absolute -right-2 -bottom-2 rounded-md" />
-                )}
-              </ItemMedia>
-              <ItemContent>
-                <ItemTitle className="text-primary flex items-center">
-                  {game.title}
-                  {game.isNew && <NewFeatureBadge className="ml-1" />}
-                </ItemTitle>
-                <ItemDescription className="m-0 -mt-0.5">
-                  {game.description}
-                </ItemDescription>
-              </ItemContent>
-              <ItemActions>
-                <Button size="sm" asChild className="font-bold">
-                  <Link
-                    href={game.href}
-                    prefetch={false}
-                    onClick={() => {
-                      sendEvent("button_click", {
-                        location: "results_dialog",
-                        action: game.isVault ? "play_vault" : "play_game",
-                        currentGameId,
-                        currentMode,
-                        targetGameId: game.id,
-                      });
-                    }}
-                  >
-                    <PlayIcon />
-                    PLAY
-                  </Link>
-                </Button>
-              </ItemActions>
-            </Item>
-          ))}
-        </div>
-      </CardDescription>
-    </Card>
+    <>
+      <BalitaBanner placement="results_banner" />
+      <Card>
+        <CardHeader>
+          <CardTitle>Play More Games</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {leadingItems}
+          <ul className="space-y-2">
+            <li className="bg-muted/50 rounded-lg py-2">
+              <h3 className="text-primary px-3 pb-1 text-sm font-medium">
+                Saltong
+              </h3>
+              <ul>{saltong.map((game) => renderGame(game, true))}</ul>
+            </li>
+            {games.map((game) => renderGame(game))}
+            <li className="pt-2">
+              <h3 className="text-muted-foreground mb-2 text-sm font-medium">
+                Other Games
+              </h3>
+              <ul className="space-y-2">
+                {getOtherGames("results_games").map((game) => (
+                  <li key={game.name}>
+                    <Item
+                      variant="muted"
+                      size="sm"
+                      className="rounded-lg"
+                      asChild
+                    >
+                      <a href={game.href} target="_blank" rel="noopener">
+                        <ItemMedia>
+                          <Image
+                            src={game.icon}
+                            alt=""
+                            width={36}
+                            height={36}
+                          />
+                        </ItemMedia>
+                        <ItemContent className="min-w-0">
+                          <ItemTitle className="text-primary">
+                            {game.name}
+                          </ItemTitle>
+                          <ItemDescription>{game.description}</ItemDescription>
+                        </ItemContent>
+                        <ArrowUpRightIcon
+                          aria-hidden="true"
+                          className="size-4 shrink-0"
+                        />
+                        <span className="sr-only">(opens in a new tab)</span>
+                      </a>
+                    </Item>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          </ul>
+        </CardContent>
+      </Card>
+    </>
   );
 }

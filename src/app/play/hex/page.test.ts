@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/components/banners/balita-banner", () => ({
+  default: () => null,
+}));
+
 vi.mock("@/features/hex/queries/getHexRound", () => ({
   getCachedHexRound: vi.fn().mockResolvedValue({ roundId: 27 }),
 }));
