@@ -43,7 +43,7 @@ export default function ResultPlayMoreCard({
         <Item
           variant={compact ? "default" : "muted"}
           size="sm"
-          className={compact ? "px-3 py-1" : "rounded-lg"}
+          className={compact ? "border-0 px-3 py-1.5" : "rounded-lg"}
         >
           <ItemMedia className="relative">
             <Image src={game.icon} alt="" width={36} height={36} />
@@ -62,7 +62,11 @@ export default function ResultPlayMoreCard({
             {!compact && <ItemDescription>{description}</ItemDescription>}
           </ItemContent>
           <ItemActions>
-            <Button size="sm" asChild className="font-bold">
+            <Button
+              size="sm"
+              asChild
+              className={compact ? "h-11 font-bold" : "font-bold"}
+            >
               <Link
                 href={game.href}
                 aria-label={`Play ${title}`}
