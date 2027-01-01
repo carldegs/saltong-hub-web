@@ -2,30 +2,27 @@ import { describe, expect, it } from "vitest";
 import { getResultDialogFeaturedGameList } from "./getResultDialogFeaturedGameList";
 
 describe("getResultDialogFeaturedGameList", () => {
-  it("places the vault first, new games next, and other games last", () => {
-    const games = getResultDialogFeaturedGameList("classic");
+  it("groups the Saltong modes ahead of Hex, Mathinik, and Sudoku", () => {
+    const { saltong, games } = getResultDialogFeaturedGameList("classic");
 
-    expect(games.map((game) => game.id)).toEqual([
-      "vault",
-      "sudoku",
-      "mathinik",
-      "mini",
-      "max",
-      "hex",
-    ]);
+    expect(saltong.map((game) => game.id)).toEqual(["classic", "mini", "max"]);
+    expect(saltong[0]).toMatchObject({ href: "/play/vault", isVault: true });
+    expect(games.map((game) => game.id)).toEqual(["hex", "mathinik", "sudoku"]);
     expect(games.filter((game) => game.isNew).map((game) => game.id)).toEqual([
-      "sudoku",
       "mathinik",
+      "sudoku",
     ]);
   });
 
-  it("keeps the current new game's vault before the remaining new game", () => {
-    const games = getResultDialogFeaturedGameList("sudoku");
+  it("uses the current game's vault in its usual slot", () => {
+    const { saltong, games } = getResultDialogFeaturedGameList("sudoku");
 
-    expect(games.slice(0, 2).map((game) => game.id)).toEqual([
-      "vault",
-      "mathinik",
-    ]);
+    expect(saltong[0]).toMatchObject({ href: "/play", isVault: false });
     expect(games[1]).toMatchObject({ isNew: true, href: "/play/mathinik" });
+    expect(games[2]).toMatchObject({
+      href: "/play/sudoku/vault",
+      isVault: true,
+      isNew: false,
+    });
   });
 });

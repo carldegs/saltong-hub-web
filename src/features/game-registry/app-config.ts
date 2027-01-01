@@ -11,17 +11,18 @@ export type FeaturedGame = Pick<
   id: string;
 };
 
+export const RESULTS_DIALOG_SALTONG_GAMES = Object.values(
+  SALTONG_CONFIG.modes
+).map(({ displayName, icon, colorScheme, path, mode, blurb }) => ({
+  id: mode,
+  displayName,
+  icon,
+  colorScheme,
+  path: `/play${path}`,
+  blurb,
+})) satisfies FeaturedGame[];
+
 export const RESULTS_DIALOG_FEATURED_GAME_LIST = [
-  ...Object.values(SALTONG_CONFIG.modes).map(
-    ({ displayName, icon, colorScheme, path, mode, blurb }) => ({
-      id: mode,
-      displayName,
-      icon,
-      colorScheme,
-      path: `/play${path}`,
-      blurb,
-    })
-  ),
   {
     displayName: HEX_CONFIG.displayName,
     icon: HEX_CONFIG.icon,
@@ -31,19 +32,19 @@ export const RESULTS_DIALOG_FEATURED_GAME_LIST = [
     id: "hex",
   },
   {
-    displayName: SUDOKU_CONFIG.displayName,
-    icon: SUDOKU_CONFIG.icon,
-    colorScheme: SUDOKU_CONFIG.colorScheme,
-    path: `/play${SUDOKU_CONFIG.path}`,
-    blurb: SUDOKU_CONFIG.blurb,
-    id: "sudoku",
-  },
-  {
     displayName: MATHINIK_CONFIG.displayName,
     icon: MATHINIK_CONFIG.icon,
     colorScheme: MATHINIK_CONFIG.colorScheme,
     path: MATHINIK_CONFIG.path,
     blurb: MATHINIK_CONFIG.blurb,
     id: "mathinik",
+  },
+  {
+    displayName: SUDOKU_CONFIG.displayName,
+    icon: SUDOKU_CONFIG.icon,
+    colorScheme: SUDOKU_CONFIG.colorScheme,
+    path: `/play${SUDOKU_CONFIG.path}`,
+    blurb: SUDOKU_CONFIG.blurb,
+    id: "sudoku",
   },
 ] satisfies FeaturedGame[];

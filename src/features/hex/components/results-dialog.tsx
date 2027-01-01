@@ -9,9 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Card, CardContent } from "@/components/ui/card";
 import {
-  VaultIcon,
   InfoIcon,
   StarIcon,
   Share2Icon,
@@ -19,8 +17,6 @@ import {
   LucideChartNoAxesCombined,
   BadgeCheckIcon,
 } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -39,7 +35,7 @@ import { sendEvent } from "@/lib/analytics";
 import { HexRound } from "../types";
 import { useHexUserRound, useHexUserRoundMutation } from "../hooks/user-round";
 import HexHowToPlayAccordion from "./how-to-play-accordion";
-import { MATHINIK_CONFIG } from "@/features/mathinik/config";
+import ResultPlayMoreCard from "@/features/game-registry/components/result-play-more-card";
 import {
   Select,
   SelectContent,
@@ -48,39 +44,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { GroupsDialogBanner } from "@/components/dialog-banners/groups-dialog-banner";
-
-const OTHER_GAMES_LIST = [
-  {
-    mode: "vault",
-    name: "Hex Vault",
-    icon: "/hex.svg",
-    href: "/play/hex/vault",
-  },
-  {
-    mode: "main",
-    name: "Saltong",
-    icon: "/main.svg",
-    href: "/play",
-  },
-  {
-    mode: "max",
-    name: "Saltong Max",
-    icon: "/max.svg",
-    href: "/play/max",
-  },
-  {
-    mode: "mini",
-    name: "Saltong Mini",
-    icon: "/mini.svg",
-    href: "/play/mini",
-  },
-  {
-    mode: MATHINIK_CONFIG.id,
-    name: MATHINIK_CONFIG.displayName,
-    icon: MATHINIK_CONFIG.icon,
-    href: MATHINIK_CONFIG.path,
-  },
-];
 
 const TABS = [
   {
@@ -247,43 +210,10 @@ function ResultsDialogComponent({
 
               <GroupsDialogBanner />
 
-              <span className="text-center text-sm font-bold tracking-wider">
-                PLAY OTHER GAMES
-              </span>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {OTHER_GAMES_LIST.map(({ href, mode, name, icon }) => (
-                  <Link
-                    href={href}
-                    key={mode}
-                    className="min-w-[90px] grow"
-                    onClick={() => {
-                      sendEvent("button_click", {
-                        location: "results_dialog",
-                        action: "play_game",
-                        gameId: mode,
-                      });
-                      onOpenChange?.(false);
-                    }}
-                    prefetch={false}
-                  >
-                    <Card className="hover:bg-muted h-full p-0 shadow-none">
-                      <CardContent className="flex flex-col items-center justify-center p-3">
-                        <div className="relative mb-2 h-[36px] sm:mb-1">
-                          <Image src={icon} alt={mode} width={36} height={36} />
-                          {mode === "vault" && (
-                            <div className="absolute -top-2 -right-3 rounded-full bg-teal-700 p-1">
-                              <VaultIcon className="size-4 text-teal-50" />
-                            </div>
-                          )}
-                        </div>
-                        <span className="w-full text-center text-sm font-bold tracking-wider uppercase">
-                          {name}
-                        </span>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                ))}
-              </div>
+              <ResultPlayMoreCard
+                currentGameId="hex"
+                onGameSelect={() => onOpenChange?.(false)}
+              />
             </div>
           </TabsContent>
           <TabsContent value="progress">

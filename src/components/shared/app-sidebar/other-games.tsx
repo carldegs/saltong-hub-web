@@ -5,20 +5,9 @@ import {
 } from "@/components/ui/sidebar";
 import { ArrowUpRightIcon } from "lucide-react";
 import Image from "next/image";
-import { balitaUrl } from "@/features/balita/config";
+import { getOtherGames } from "@/features/game-registry/other-games";
 
-export const OTHER_GAMES = [
-  {
-    href: "https://singtonado.com/",
-    icon: "/singtonado.png",
-    name: "Singtonado",
-  },
-  {
-    href: balitaUrl("sidebar"),
-    icon: "/balita/icon.svg",
-    name: "Balita of the Week",
-  },
-];
+export const OTHER_GAMES = getOtherGames("sidebar");
 
 export function OtherGamesSidebarMenu() {
   return (
@@ -32,8 +21,21 @@ export function OtherGamesSidebarMenu() {
               target="_blank"
               rel="noopener"
             >
-              <Image src={game.icon} alt="" width={28} height={28} />
-              <span className="text-base">{game.name}</span>
+              <Image
+                src={game.icon}
+                alt=""
+                width={28}
+                height={28}
+                className="shrink-0"
+              />
+              <span className="min-w-0">
+                <span className="block truncate text-base leading-4">
+                  {game.name}
+                </span>
+                <span className="text-muted-foreground block truncate text-xs leading-3">
+                  {game.description}
+                </span>
+              </span>
               <ArrowUpRightIcon
                 aria-hidden="true"
                 className="ml-auto opacity-60"

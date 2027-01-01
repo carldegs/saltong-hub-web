@@ -1,4 +1,5 @@
 import { Play } from "lucide-react";
+import { useId } from "react";
 import { BalitaCoverFan } from "@/features/balita/components/balita-cover-fan";
 import styles from "@/features/balita/components/balita.module.css";
 import { balitaUrl } from "@/features/balita/config";
@@ -6,11 +7,22 @@ import { balitaDisplay, balitaSans } from "@/features/balita/fonts";
 import { cn } from "@/lib/utils";
 import TrackedLink from "../shared/tracked-link";
 
-export default function BalitaBanner() {
+export default function BalitaBanner({
+  placement = "home_banner",
+}: {
+  placement?: "home_banner" | "results_banner";
+}) {
+  const headingId = useId();
+
   return (
-    <div className="@container w-full pt-8 @xl:pt-10">
+    <div
+      className={cn(
+        "@container w-full",
+        placement === "home_banner" && "pt-8 @xl:pt-10"
+      )}
+    >
       <section
-        aria-labelledby="balita-banner-heading"
+        aria-labelledby={headingId}
         className={cn(
           styles.banner,
           styles.paper,
@@ -22,7 +34,7 @@ export default function BalitaBanner() {
 
         <div className="flex w-full flex-col @3xl:w-auto @3xl:max-w-[440px] @3xl:items-start">
           <h2
-            id="balita-banner-heading"
+            id={headingId}
             className={cn(
               balitaDisplay.className,
               "pb-0 text-[38px] leading-none font-normal tracking-[-0.01em] text-balance text-[#f3ecfa] @3xl:text-[44px] @5xl:text-[54px]"
@@ -35,10 +47,11 @@ export default function BalitaBanner() {
             biggest news. New every Friday Noon, Manila Time.
           </p>
           <TrackedLink
-            href={balitaUrl("home_banner")}
+            href={balitaUrl(placement)}
             event="button_click"
             eventParams={{
-              location: "balita_banner",
+              location:
+                placement === "home_banner" ? "balita_banner" : placement,
               action: "open_balita",
             }}
             className={cn(

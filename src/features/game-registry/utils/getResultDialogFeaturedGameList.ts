@@ -1,28 +1,24 @@
-import { RESULTS_DIALOG_FEATURED_GAME_LIST } from "../app-config";
+import {
+  type FeaturedGame,
+  RESULTS_DIALOG_FEATURED_GAME_LIST,
+  RESULTS_DIALOG_SALTONG_GAMES,
+} from "../app-config";
 
 const NEW_GAME_IDS = new Set(["sudoku", "mathinik"]);
 
 export const getResultDialogFeaturedGameList = (id: string) => {
-  const games = RESULTS_DIALOG_FEATURED_GAME_LIST.map((game) => {
-    if (game.id === id) {
-      return {
-        ...game,
-        id: "vault",
-        href: `${game.path}/vault`,
-        isNew: false,
-      };
-    }
-
+  const withResultLink = (game: FeaturedGame) => {
+    const isVault = game.id === id;
     return {
       ...game,
-      href: game.path,
-      isNew: NEW_GAME_IDS.has(game.id),
+      href: isVault ? `${game.path}/vault` : game.path,
+      isVault,
+      isNew: !isVault && NEW_GAME_IDS.has(game.id),
     };
-  });
+  };
 
-  return [
-    ...games.filter((game) => game.id === "vault"),
-    ...games.filter((game) => game.id !== "vault" && game.isNew),
-    ...games.filter((game) => game.id !== "vault" && !game.isNew),
-  ];
+  return {
+    saltong: RESULTS_DIALOG_SALTONG_GAMES.map(withResultLink),
+    games: RESULTS_DIALOG_FEATURED_GAME_LIST.map(withResultLink),
+  };
 };
