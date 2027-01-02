@@ -22,8 +22,10 @@ export function showSaveFailed(reason: SaveFailure, retry: () => void) {
   });
 }
 
-export function showSaveConflict() {
-  toast.info("You already played this round on another device.", {
+export function showSaveConflict(
+  message = "You already played this round on another device."
+) {
+  toast.info(message, {
     id: TOAST_ID,
     duration: 5000,
   });

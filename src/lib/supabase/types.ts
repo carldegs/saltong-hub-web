@@ -648,6 +648,16 @@ export type Database = {
         Args: { p_group: string; p_user: string };
         Returns: boolean;
       };
+      save_hex_round: {
+        Args: {
+          p_date: string;
+          p_reveal: boolean;
+          p_save_ref: string;
+          p_user: string;
+          p_word: string;
+        };
+        Returns: Json;
+      };
       save_saltong_round: {
         Args: {
           p_date: string;
