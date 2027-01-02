@@ -1,0 +1,32 @@
+export const metadata = {
+  title: "How we use AI",
+  description: "How AI helps prepare Saltong word puzzles and build Saltong Hub.",
+};
+
+# How we use AI
+
+AI helps us prepare some word puzzles and build Saltong Hub. Carl de Guia is responsible for what the site publishes.
+
+## Preparing word puzzles
+
+When we draft rounds for Saltong, we start with words from our dictionary. We use AI to estimate how common or difficult those words are and put together a mix of easier and harder rounds. We can review and change drafts before they go live.
+
+AI can misjudge how familiar a word is, especially if usage varies by region. The word scoring tool receives candidate words. Your account details, guesses, and game results are outside that process.
+
+## How the product is built
+
+Large language models help build and develop Saltong Hub, including writing and changing the code that powers the site.
+
+People lead the design and planning and review AI-assisted code for issues, including safety and security concerns.
+
+## Feedback
+
+If a word seems wrong for a puzzle, or you have a question about how we use AI, email [psst@carldegs.com](mailto:psst@carldegs.com).
+
+export default function MDXPage({ children }) {
+  return (
+    <div className="prose dark:prose-invert max-w-prose mx-auto py-8 px-4">
+      {children}
+    </div>
+  );
+}
