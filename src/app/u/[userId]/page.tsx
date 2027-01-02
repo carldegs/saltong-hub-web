@@ -12,12 +12,14 @@ import {
 import getSaltongProfileStats from "@/features/profiles/queries/get-profile-stats";
 import ResultsChart from "@/features/saltong/components/results-chart";
 import { SALTONG_CONFIG } from "@/features/saltong/config";
+import { isAchievementsUiEnabled } from "@/lib/feature-switches";
 import { createClient } from "@/lib/supabase/server";
 import { canonicalUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { PencilIcon, PlayIcon } from "lucide-react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { PlayerProfile } from "./components/profile/player-profile";
 import { WinRateChart } from "./components/win-rate-chart";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import Link from "next/link";
@@ -58,7 +60,15 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function UserProfile() {
+export default async function UserProfile({
+  params,
+}: {
+  params: Promise<{ userId: string }>;
+}) {
+  if (await isAchievementsUiEnabled()) {
+    return <PlayerProfile usernameOrId={(await params).userId} />;
+  }
+
   const supabase = await createClient();
 
   const { data: claimsData, error } = await supabase.auth.getClaims();
