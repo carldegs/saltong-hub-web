@@ -23,13 +23,12 @@ const databaseRules = [
 );
 
 describe("achievement rules in the database", () => {
-  it("match the catalog for every game they cover", () => {
-    const covered = new Set(databaseRules.map((rule) => rule.split("/")[0]));
-    const catalogRules = ACHIEVEMENTS.filter(({ scope }) =>
-      covered.has(scope)
-    ).map((item) => `${item.id} ${item.metric} ${item.threshold}`);
+  it("are the same 132 badges as the catalog", () => {
+    const catalogRules = ACHIEVEMENTS.map(
+      (item) => `${item.id} ${item.metric} ${item.threshold}`
+    );
 
-    expect(databaseRules.length).toBeGreaterThan(0);
+    expect(databaseRules).toHaveLength(132);
     expect(databaseRules.toSorted()).toEqual(catalogRules.toSorted());
   });
 });
