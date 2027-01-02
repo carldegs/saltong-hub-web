@@ -497,3 +497,21 @@
 .glass-card-content {
   z-index: 3;
 }
+
+.achievement-badge {
+  --badge-locked-plate: #e7e9eb;
+  --badge-locked-symbol: #989ea5;
+  --badge-locked-number: #5b6168;
+  --badge-locked-ring: #d5d9dc;
+  --badge-locked-center: #ffffff;
+  --badge-halo: transparent;
+}
+
+.dark .achievement-badge {
+  --badge-locked-plate: #2b2d30;
+  --badge-locked-symbol: #6c7278;
+  --badge-locked-number: #a9aeb4;
+  --badge-locked-ring: #3a3d41;
+  --badge-locked-center: #1a1b1d;
+  --badge-halo: #70757b;
+}
