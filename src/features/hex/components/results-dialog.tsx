@@ -35,7 +35,7 @@ import { RoundAchievements } from "@/features/achievements/unlocks/round-achieve
 import { sendEvent } from "@/lib/analytics";
 import { HexRound } from "../types";
 import { useCheckedHexSave } from "../hooks/checked-save";
-import { useHexUserRound, useHexUserRoundMutation } from "../hooks/user-round";
+import { useHexUserRound, useSaveGuestHexRound } from "../hooks/user-round";
 import HexHowToPlayAccordion from "./how-to-play-accordion";
 import ResultPlayMoreCard from "@/features/game-registry/components/result-play-more-card";
 import {
@@ -365,13 +365,10 @@ export default function ResultsDialog({
   round = {} as HexRound,
   userId,
   defaultTab = "share",
-  checkedSaves = false,
 }: Omit<RootCredenzaProps, "children"> & {
   gameDate: string;
   round: HexRound;
   userId?: string;
-  /** Saves go through the server, which checks them and awards badges. */
-  checkedSaves?: boolean;
   defaultTab?: HexResultsTab;
 }) {
   const { words, date } = round;
@@ -380,7 +377,7 @@ export default function ResultsDialog({
     date,
     userId: userId ?? "unauthenticated",
   });
-  const { mutate: setAnswer } = useHexUserRoundMutation();
+  const saveGuestRound = useSaveGuestHexRound();
   const { reveal } = useCheckedHexSave({
     userId: userId ?? "unauthenticated",
     date,
@@ -398,10 +395,10 @@ export default function ResultsDialog({
         isRevealed={!!userRound?.isRevealed}
         defaultTab={defaultTab}
         onRevealAnswers={() => {
-          if (checkedSaves && userId) {
+          if (userId) {
             reveal();
           } else if (userRound) {
-            setAnswer({
+            saveGuestRound({
               ...userRound,
               guessedWords: userRound.guessedWords.join(","),
               isRevealed: true,

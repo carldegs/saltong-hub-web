@@ -212,14 +212,14 @@ Fill in the **next** link once the following PR exists.
 
 ## Launch
 
-These steps change the live site, so they stay with the owner.
+These steps change the live site, so they stay with the owner. Merging into `main` also applies the migrations to the live database, so check each one under **Database → Migrations** in Supabase afterwards. Vercel deploys separately, and allows 100 deployments a day on the free plan.
 
-1. Merge PR 2 and apply its migration. Check that leaderboards still load.
-2. Merge PRs 3–20 in order, and apply their migrations. Players see no change.
+1. Merge PR 2. Check that leaderboards still load.
+2. Merge PRs 3–20 in order. Players see no change.
 3. Turn on `ACHIEVEMENTS_SAVES_ENABLED`. Finish one round of each game and check that it saves. From here, a win also awards every badge the player's older rounds in that game prove.
-4. Wait a week, so that open tabs pick up the new version. Merge PR 21 and apply its migration.
+4. Wait a week, so that open tabs pick up the new version. Then merge PR 21.
 5. Try the screens on a few players: set `ACHIEVEMENTS_UI_ENABLED` to their account IDs, separated by commas, and redeploy.
 6. Show them to everyone by setting it to `true` and redeploying.
 7. Check that the privacy policy covers public profiles, then do the same with `PUBLIC_PROFILES_ENABLED` whenever you're ready.
 
-If something goes wrong in steps 3, 5, 6, or 7, turn that switch back off. After PR 21 is live, turning saves off would stop rounds from saving, so fix forward instead.
+If something goes wrong in steps 3, 5, 6, or 7, turn that switch back off. PR 21 removes the saves switch along with the old save code, so after it is live, fix forward instead.

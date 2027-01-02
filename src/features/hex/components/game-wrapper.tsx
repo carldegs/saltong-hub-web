@@ -20,19 +20,16 @@ import WordListBar from "./word-list-bar";
 import { sendEvent } from "@/lib/analytics";
 import { HexRound } from "../types";
 import { useCheckedHexSave, useResumeHexSaves } from "../hooks/checked-save";
-import { useHexUserRound, useHexUserRoundMutation } from "../hooks/user-round";
+import { useHexUserRound, useSaveGuestHexRound } from "../hooks/user-round";
 
 export default function GameWrapper({
   roundData,
   isLive,
   userId,
-  checkedSaves = false,
 }: {
   roundData: HexRound;
   isLive?: boolean;
   userId?: string;
-  /** Saves go through the server, which checks them and awards badges. */
-  checkedSaves?: boolean;
 }) {
   const { rootWord, centerLetter, words, date, wordId } = roundData;
   const parsedWords = useMemo(() => words?.split(",") ?? [], [words]);
@@ -41,14 +38,13 @@ export default function GameWrapper({
     date,
     userId: userId ?? "unauthenticated",
   });
-  const { mutate: setAnswer } = useHexUserRoundMutation();
-  const savesOnServer = checkedSaves && !!userId;
+  const saveGuestRound = useSaveGuestHexRound();
   const { saveWord } = useCheckedHexSave({
     userId: userId ?? "unauthenticated",
     date,
   });
   useResumeHexSaves({
-    enabled: savesOnServer,
+    enabled: !!userId,
     userId: userId ?? "unauthenticated",
     date,
   });
@@ -125,14 +121,13 @@ export default function GameWrapper({
       isLive,
     });
 
-    if (savesOnServer) {
+    if (userId) {
       saveWord(inputWord);
       showWordAccepted();
       return;
     }
 
-    setAnswer({
-      userId: userId ?? "unauthenticated",
+    saveGuestRound({
       date,
       guessedWords: newGuessed.join(","),
       isTopRank,

@@ -2,9 +2,8 @@ import { useEffect } from "react";
 import { useLocalStorage, useReadLocalStorage } from "usehooks-ts";
 import { SaltongUserRound, SaltongUserRoundPrimaryKeys } from "../types";
 import { useSupabaseClient } from "@/lib/supabase/client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import getSaltongUserRound from "../queries/getSaltongUserRound";
-import upsertSaltongUserRound from "../queries/upsertSaltongUserRound";
 import { readPendingSaltongSave, withPendingSaltongSave } from "./checked-save";
 import {
   findLocalSaltongUserRound,
@@ -51,7 +50,8 @@ export function useSaltongUserRound(params: SaltongUserRoundPrimaryKeys) {
   });
 }
 
-export function useSaltongUserRoundMutation() {
+/** Saves a guest's round on this device. Signed-in players save through the server. */
+export function useSaveGuestSaltongRound() {
   const [, setLocalPlayerRound] = useLocalStorage<SaltongUserRound[]>(
     "saltong-user-rounds",
     [],
@@ -60,92 +60,12 @@ export function useSaltongUserRoundMutation() {
     }
   );
 
-  const supabase = useSupabaseClient();
-  const queryClient = useQueryClient();
-
-  // TODO: userId should not be passed as a parameter!
-  return useMutation({
-    mutationFn: async (
-      params: Omit<SaltongUserRound, "startedAt" | "updatedAt"> & {
-        startedAt?: SaltongUserRound["startedAt"];
-      }
-    ) => {
-      if (params.userId === "unauthenticated") {
-        setLocalPlayerRound((prev) =>
-          upsertLocalSaltongUserRound(prev, params)
-        );
-      } else {
-        const response = await upsertSaltongUserRound(supabase, params);
-        return response;
-      }
-    },
-    onMutate: async (params) => {
-      // Only perform optimistic update for authenticated users (server upsert)
-      if (params.userId === "unauthenticated") {
-        return;
-      }
-
-      const primaryKeys = {
-        userId: params.userId,
-        date: params.date,
-        mode: params.mode,
-      } satisfies SaltongUserRoundPrimaryKeys;
-
-      // cancel any outgoing refetches (so they don't overwrite our optimistic update)
-      await queryClient.cancelQueries({
-        queryKey: ["saltong-user-round", primaryKeys],
-      });
-
-      const previous = queryClient.getQueryData([
-        "saltong-user-round",
-        primaryKeys,
-      ]);
-
-      // set optimistic value
-      const optimistic = {
-        ...params,
-        startedAt: params.startedAt ?? new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      } as SaltongUserRound;
-
-      queryClient.setQueryData(["saltong-user-round", primaryKeys], optimistic);
-
-      return { previous };
-    },
-    onError: (_err, params, context) => {
-      // Only need to rollback query cache for authenticated users
-      if (params.userId === "unauthenticated") return;
-
-      const primaryKeys = {
-        userId: params.userId,
-        date: params.date,
-        mode: params.mode,
-      } satisfies SaltongUserRoundPrimaryKeys;
-
-      if (context?.previous) {
-        queryClient.setQueryData(
-          ["saltong-user-round", primaryKeys],
-          context.previous
-        );
-      } else {
-        queryClient.invalidateQueries({
-          queryKey: ["saltong-user-round", primaryKeys],
-        });
-      }
-    },
-    onSettled: (data, error, params) => {
-      // always invalidate so fresh data is fetched from server for authenticated users
-      if (params.userId !== "unauthenticated") {
-        const primaryKeys = {
-          userId: params.userId,
-          date: params.date,
-          mode: params.mode,
-        } satisfies SaltongUserRoundPrimaryKeys;
-
-        queryClient.invalidateQueries({
-          queryKey: ["saltong-user-round", primaryKeys],
-        });
-      }
-    },
-  });
+  return (
+    round: Omit<SaltongUserRound, "userId" | "startedAt" | "updatedAt"> & {
+      startedAt?: SaltongUserRound["startedAt"];
+    }
+  ) =>
+    setLocalPlayerRound((prev) =>
+      upsertLocalSaltongUserRound(prev, { ...round, userId: "unauthenticated" })
+    );
 }

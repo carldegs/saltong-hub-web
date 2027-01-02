@@ -18,7 +18,7 @@ import { getLetterStatusGrid } from "../utils/getLetterStatusGrid";
 import { sendEvent } from "@/lib/analytics";
 import {
   useSaltongUserRound,
-  useSaltongUserRoundMutation,
+  useSaveGuestSaltongRound,
 } from "../hooks/user-round";
 import { useCheckedSaltongSave } from "../hooks/checked-save";
 import { useSaltongUserStatsMutation } from "../hooks/user-stats";
@@ -38,15 +38,12 @@ export default function GameWrapper({
   roundData,
   isLive = false,
   userId,
-  checkedSaves = false,
 }: {
   maxTries: number;
   wordLen: number;
   roundData: SaltongRound;
   isLive?: boolean;
   userId?: string;
-  /** Saves go through the server, which checks them and awards badges. */
-  checkedSaves?: boolean;
 }) {
   const { dict, isLoading: isFetchingDict } = useDictionary(wordLen);
   const { data: userRound } = useSaltongUserRound({
@@ -55,12 +52,11 @@ export default function GameWrapper({
     userId: userId ?? "unauthenticated",
   });
 
-  const { mutate: setAnswer } = useSaltongUserRoundMutation();
+  const saveGuestRound = useSaveGuestSaltongRound();
   const { mutate: setStats } = useSaltongUserStatsMutation();
   const { mutate: joinSolverGroup } = useJoinGroup();
-  const savesOnServer = checkedSaves && !!userId;
   const saveRound = useCheckedSaltongSave({
-    enabled: savesOnServer,
+    enabled: !!userId,
     userId: userId ?? "unauthenticated",
     mode: roundData.mode as SaltongMode,
     date: roundData.date,
@@ -186,16 +182,15 @@ export default function GameWrapper({
         mode: roundData.mode as SaltongMode,
         date: roundData.date,
       };
-      if (savesOnServer) {
+      if (userId) {
         saveRound({ ...answerData, updatedAt: new Date().toISOString() });
       } else {
-        setAnswer(answerData);
+        saveGuestRound(answerData);
       }
 
       if (
         isCurrAnswerCorrect &&
         userId &&
-        userId !== "unauthenticated" &&
         AUTO_JOIN_SOLVERS_ENABLED &&
         AUTO_JOIN_SOLVERS_GROUP_ID &&
         AUTO_JOIN_SOLVERS_INVITE_CODE
@@ -215,7 +210,7 @@ export default function GameWrapper({
 
       // Update stats when the round ends. The server save does this itself once
       // the result is accepted.
-      if (!savesOnServer && (isCurrAnswerCorrect || isTriesExceeded)) {
+      if (!userId && (isCurrAnswerCorrect || isTriesExceeded)) {
         updateStats(answerData);
       }
 

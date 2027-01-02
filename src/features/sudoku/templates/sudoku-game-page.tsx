@@ -5,10 +5,7 @@ import NavbarUser from "@/components/shared/navbar-user";
 import { Navbar, NavbarBrand } from "@/components/shared/navbar";
 import { Button } from "@/components/ui/button";
 import { AchievementsUiProvider } from "@/features/achievements/unlocks/achievements-ui";
-import {
-  areCheckedSavesEnabled,
-  isAchievementsUiEnabled,
-} from "@/lib/feature-switches";
+import { isAchievementsUiEnabled } from "@/lib/feature-switches";
 import { createClient } from "@/lib/supabase/server";
 import { playPageBackgroundVariants } from "@/components/shared/play-page-background";
 import { ComponentProps } from "react";
@@ -109,7 +106,6 @@ export default async function SudokuGamePage({
                 date={date}
                 roundId={roundId}
                 userId={claimsData?.claims?.sub}
-                checkedSaves={areCheckedSavesEnabled()}
               />
             </div>
           </div>

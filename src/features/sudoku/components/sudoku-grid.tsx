@@ -130,7 +130,6 @@ export default function SudokuGrid({
   date,
   roundId,
   userId,
-  checkedSaves = false,
 }: {
   puzzle: number[];
   solution: number[];
@@ -138,8 +137,6 @@ export default function SudokuGrid({
   date: string;
   roundId: number;
   userId?: string;
-  /** Saves go through the server, which checks them and awards badges. */
-  checkedSaves?: boolean;
 }) {
   const {
     grid,
@@ -175,7 +172,7 @@ export default function SudokuGrid({
   const wasCompleteRef = useRef(isComplete);
   const wasPlayingRef = useRef(false);
   const saveResult = useResultSave<SudokuResult>({
-    enabled: checkedSaves && !!userId,
+    enabled: !!userId,
     userId,
     game: "sudoku",
     round: `${date}:${mode}`,
@@ -237,7 +234,7 @@ export default function SudokuGrid({
   ]);
 
   const { recordHint, isRecording } = useHintTracking({
-    enabled: checkedSaves && !!userId,
+    enabled: !!userId,
     date,
     mode,
     isFresh: isLoaded && !isComplete && moveCount === 0 && hintCount === 0,

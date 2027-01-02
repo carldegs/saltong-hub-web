@@ -6,10 +6,9 @@ import {
   TransformedHexUserRound,
 } from "../types";
 import { useSupabaseClient } from "@/lib/supabase/client";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { readPendingHexSaves, withPendingHexSaves } from "./checked-save";
 import getHexUserRound from "../queries/getHexUserRound";
-import upsertHexUserRound from "../queries/upsertHexUserRound";
 
 export function useHexUserRound(params: HexUserRoundPrimaryKeys) {
   // TODO(persistence): Consider removing direct useLocalStorage usage and instead
@@ -70,7 +69,8 @@ export function useHexUserRound(params: HexUserRoundPrimaryKeys) {
   });
 }
 
-export function useHexUserRoundMutation() {
+/** Saves a guest's round on this device. Signed-in players save through the server. */
+export function useSaveGuestHexRound() {
   const [, setLocalPlayerRound] = useLocalStorage<HexUserRound[]>(
     "hex-user-rounds",
     [],
@@ -79,109 +79,26 @@ export function useHexUserRoundMutation() {
     }
   );
 
-  const supabase = useSupabaseClient();
-  const queryClient = useQueryClient();
-
-  // TODO: userId should not be passed as a parameter!
-  return useMutation({
-    mutationFn: async (
-      params: Omit<HexUserRound, "startedAt" | "updatedAt"> & {
-        startedAt?: HexUserRound["startedAt"];
-      }
-    ) => {
-      if (params.userId === "unauthenticated") {
-        setLocalPlayerRound((prev) => {
-          const existingIndex = prev.findIndex(
-            (round) =>
-              round.userId === params.userId && round.date === params.date
-          );
-
-          const datedParams = {
-            ...params,
-            startedAt: params.startedAt ?? new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          };
-
-          if (existingIndex > -1) {
-            const updatedRounds = [...prev];
-            updatedRounds[existingIndex] = {
-              ...updatedRounds[existingIndex],
-              ...datedParams,
-            };
-            return updatedRounds;
-          }
-
-          return [...prev, datedParams];
-        });
-      } else {
-        const response = await upsertHexUserRound(supabase, params);
-        return response;
-      }
-    },
-    onMutate: async (params) => {
-      // Only perform optimistic update for authenticated users (server upsert)
-      if (params.userId === "unauthenticated") {
-        return;
-      }
-
-      const primaryKeys = {
-        userId: params.userId,
-        date: params.date,
-      } satisfies HexUserRoundPrimaryKeys;
-
-      // cancel any outgoing refetches (so they don't overwrite our optimistic update)
-      await queryClient.cancelQueries({
-        queryKey: ["hex-user-round", primaryKeys],
-      });
-
-      const previous = queryClient.getQueryData([
-        "hex-user-round",
-        primaryKeys,
-      ]);
-
-      // set optimistic value
-      const optimistic = {
+  return (
+    params: Omit<HexUserRound, "userId" | "startedAt" | "updatedAt"> & {
+      startedAt?: HexUserRound["startedAt"];
+    }
+  ) =>
+    setLocalPlayerRound((prev) => {
+      const userId = "unauthenticated";
+      const existingIndex = prev.findIndex(
+        (round) => round.userId === userId && round.date === params.date
+      );
+      const round = {
         ...params,
+        userId,
         startedAt: params.startedAt ?? new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-      } as HexUserRound;
+      };
 
-      queryClient.setQueryData(["hex-user-round", primaryKeys], optimistic);
-
-      return { previous };
-    },
-    onError: (_err, params, context) => {
-      // Only need to rollback query cache for authenticated users
-      if (params.userId === "unauthenticated") return;
-
-      const primaryKeys = {
-        userId: params.userId,
-        date: params.date,
-      } satisfies HexUserRoundPrimaryKeys;
-
-      if (context?.previous) {
-        queryClient.setQueryData(
-          ["hex-user-round", primaryKeys],
-          context.previous
-        );
-      } else {
-        queryClient.invalidateQueries({
-          queryKey: ["hex-user-round", primaryKeys],
-        });
-      }
-    },
-    onSettled: (data, error, params) => {
-      // always invalidate so fresh data is fetched from server for authenticated users
-      if (params.userId !== "unauthenticated") {
-        const primaryKeys = {
-          userId: params.userId,
-          date: params.date,
-        } satisfies HexUserRoundPrimaryKeys;
-
-        queryClient.invalidateQueries({
-          queryKey: ["hex-user-round", primaryKeys],
-        });
-      }
-    },
-  });
+      if (existingIndex === -1) return [...prev, round];
+      return prev.map((saved, index) =>
+        index === existingIndex ? { ...saved, ...round } : saved
+      );
+    });
 }
