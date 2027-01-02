@@ -34,6 +34,27 @@ export type Database = {
   };
   public: {
     Tables: {
+      achievement_rules: {
+        Row: {
+          achievement_key: string;
+          metric: string;
+          scope_key: string;
+          threshold: number;
+        };
+        Insert: {
+          achievement_key: string;
+          metric: string;
+          scope_key: string;
+          threshold: number;
+        };
+        Update: {
+          achievement_key?: string;
+          metric?: string;
+          scope_key?: string;
+          threshold?: number;
+        };
+        Relationships: [];
+      };
       group_members: {
         Row: {
           groupId: string;
@@ -481,6 +502,47 @@ export type Database = {
           userId?: string;
         };
         Relationships: [];
+      };
+      user_achievements: {
+        Row: {
+          achievement_key: string;
+          earned_at: string | null;
+          mode: string | null;
+          puzzle_date: string | null;
+          recorded_at: string;
+          save_ref: string | null;
+          scope_key: string;
+          user_id: string;
+        };
+        Insert: {
+          achievement_key: string;
+          earned_at?: string | null;
+          mode?: string | null;
+          puzzle_date?: string | null;
+          recorded_at?: string;
+          save_ref?: string | null;
+          scope_key: string;
+          user_id: string;
+        };
+        Update: {
+          achievement_key?: string;
+          earned_at?: string | null;
+          mode?: string | null;
+          puzzle_date?: string | null;
+          recorded_at?: string;
+          save_ref?: string | null;
+          scope_key?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_achievements_scope_key_achievement_key_fkey";
+            columns: ["scope_key", "achievement_key"];
+            isOneToOne: false;
+            referencedRelation: "achievement_rules";
+            referencedColumns: ["scope_key", "achievement_key"];
+          },
+        ];
       };
       "user-game-stats": {
         Row: {
