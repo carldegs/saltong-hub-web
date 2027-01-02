@@ -20,6 +20,7 @@ import {
 } from "@/features/achievements/progress";
 import { getAchievementsOwner } from "@/features/achievements/queries/get-achievements-owner";
 import { getPlayerAchievements } from "@/features/achievements/queries/get-player-achievements";
+import { ShareBadgeButton } from "@/features/achievements/share/share-badge-button";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -100,6 +101,12 @@ export default async function BadgePage({ params }: Props) {
                 </div>
               </div>
               <BadgeState badge={badge} />
+              {badge.earned && (
+                <ShareBadgeButton
+                  scope={achievement.scope}
+                  badge={achievement.key}
+                />
+              )}
             </div>
             <BadgeSeriesList
               achievement={achievement}

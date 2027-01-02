@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, Share2Icon } from "lucide-react";
 import Link from "next/link";
 import { useModalStore } from "@/providers/modal/modal-provider";
 import { AchievementBadge } from "../badge/achievement-badge";
 import { SCOPE_INFO } from "../games";
+import { ShareDialog } from "../share/share-dialog";
 import type { Achievement } from "../types";
 import { Celebration, getUnlockColors } from "./celebration";
 import styles from "./unlock.module.css";
@@ -30,6 +31,33 @@ function SeeAllLink({ color }: { color: string }) {
       See all
       <ChevronRightIcon aria-hidden className="size-4.25" />
     </Link>
+  );
+}
+
+function ShareButton({
+  achievements,
+  background,
+  color,
+}: {
+  achievements: Achievement[];
+  background: string;
+  color: string;
+}) {
+  return (
+    <ShareDialog achievements={achievements} source="results">
+      <button
+        type="button"
+        className="group inline-flex h-11 cursor-pointer items-center outline-none"
+      >
+        <span
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-bold ring-white group-focus-visible:ring-2"
+          style={{ background, color }}
+        >
+          <Share2Icon aria-hidden className="size-4" />
+          Share
+        </span>
+      </button>
+    </ShareDialog>
   );
 }
 
@@ -62,7 +90,14 @@ function SingleUnlock({ achievement }: { achievement: Achievement }) {
           <div className="mt-1 text-sm leading-snug" style={{ color: pale }}>
             {description}
           </div>
-          <SeeAllLink color={bright} />
+          <div className="mt-1 flex items-center gap-4">
+            <ShareButton
+              achievements={[achievement]}
+              background={bright}
+              color={dark}
+            />
+            <SeeAllLink color={bright} />
+          </div>
         </div>
       </div>
     </section>
@@ -85,7 +120,14 @@ function ManyUnlocks({ achievements }: { achievements: Achievement[] }) {
           <h2 className="pb-0 text-[19px] font-extrabold tracking-tight">
             {achievements.length} unlocked
           </h2>
-          <SeeAllLink color={bright} />
+          <div className="flex items-center gap-3.5">
+            <SeeAllLink color={bright} />
+            <ShareButton
+              achievements={achievements}
+              background={bright}
+              color={dark}
+            />
+          </div>
         </div>
         <ul className="flex gap-1">
           {achievements.slice(0, SHOWN).map((achievement, index) => (
