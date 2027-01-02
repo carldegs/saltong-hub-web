@@ -234,36 +234,48 @@ export type Database = {
       };
       "saltong-hex-user-rounds": {
         Row: {
+          bathalaLiveAt: string | null;
           date: string;
           guessedWords: string | null;
           isRevealed: boolean | null;
           isTopRank: boolean | null;
           isTopRankWhileLive: boolean | null;
+          livePangramTimes: string[] | null;
           liveScore: number | null;
+          magalingAt: string | null;
+          magalingLiveAt: string | null;
           startedAt: string | null;
           updatedAt: string | null;
           userId: string;
           vaultScore: number | null;
         };
         Insert: {
+          bathalaLiveAt?: string | null;
           date: string;
           guessedWords?: string | null;
           isRevealed?: boolean | null;
           isTopRank?: boolean | null;
           isTopRankWhileLive?: boolean | null;
+          livePangramTimes?: string[] | null;
           liveScore?: number | null;
+          magalingAt?: string | null;
+          magalingLiveAt?: string | null;
           startedAt?: string | null;
           updatedAt?: string | null;
           userId: string;
           vaultScore?: number | null;
         };
         Update: {
+          bathalaLiveAt?: string | null;
           date?: string;
           guessedWords?: string | null;
           isRevealed?: boolean | null;
           isTopRank?: boolean | null;
           isTopRankWhileLive?: boolean | null;
+          livePangramTimes?: string[] | null;
           liveScore?: number | null;
+          magalingAt?: string | null;
+          magalingLiveAt?: string | null;
           startedAt?: string | null;
           updatedAt?: string | null;
           userId?: string;
