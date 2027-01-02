@@ -16,6 +16,11 @@ import CompleteProfileDialog from "@/features/profiles/components/complete-profi
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { getProfileFormData } from "@/features/profiles/utils";
+import { ProfileVisibility } from "@/features/profiles/components/profile-visibility";
+import {
+  arePublicProfilesEnabled,
+  isAchievementsUiEnabled,
+} from "@/lib/feature-switches";
 import { ChangePasswordForm } from "../components/change-password-form";
 
 export default async function SettingsPage() {
@@ -33,6 +38,13 @@ export default async function SettingsPage() {
     identitiesData?.identities?.some(
       (identity) => identity.provider === "email"
     ) ?? false;
+
+  // Public pages are the new profile, so they need both switches.
+  const showVisibility =
+    !!profile &&
+    !isTemporaryProfile &&
+    (await arePublicProfilesEnabled()) &&
+    (await isAchievementsUiEnabled());
 
   return (
     <>
@@ -79,6 +91,16 @@ export default async function SettingsPage() {
                 </Alert>
               )}
             </section>
+            {showVisibility && (
+              <section className="mt-8">
+                <ProfileVisibility
+                  username={profile.username}
+                  initial={
+                    profile.visibility === "public" ? "public" : "private"
+                  }
+                />
+              </section>
+            )}
             {hasEmailPasswordIdentity && (
               <section className="mt-8">
                 <h3 className="text-xl font-semibold">Password</h3>

@@ -30,7 +30,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { scope, badge } = await params;
   const name = getAchievement(scope, badge)?.name ?? "Achievement";
-  return { title: `${name} | Saltong Hub`, robots: { index: false } };
+  return { title: `${name}`, robots: { index: false } };
 }
 
 function BadgeState({ badge }: { badge: BadgeProgress }) {
@@ -101,7 +101,7 @@ export default async function BadgePage({ params }: Props) {
                 </div>
               </div>
               <BadgeState badge={badge} />
-              {badge.earned && (
+              {badge.earned && owner.isOwner && (
                 <ShareBadgeButton
                   scope={achievement.scope}
                   badge={achievement.key}

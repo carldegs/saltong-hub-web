@@ -84,7 +84,7 @@ function getStatus({ steps }: Sweep) {
 }
 
 /** Says what today's sweep counts toward. */
-function SweepGoal({ sweep }: { sweep: Sweep }) {
+function SweepGoal({ sweep, canPlay }: { sweep: Sweep; canPlay: boolean }) {
   const { steps, badge, countToday } = sweep;
   const strong = (text: string) => <b className="text-white">{text}</b>;
   const has = (status: SweepStep["status"]) =>
@@ -93,7 +93,12 @@ function SweepGoal({ sweep }: { sweep: Sweep }) {
   if (has("lost")) return <>New rounds open at midnight, Manila time.</>;
   if (has("waiting")) {
     return (
-      <>You finished this Hex round on another day. The next one counts.</>
+      <>
+        {canPlay
+          ? "You finished this Hex round on another day."
+          : "This Hex round was finished on another day."}{" "}
+        The next one counts.
+      </>
     );
   }
   const all = steps.length === 3 ? "all three" : "all four";
@@ -149,7 +154,7 @@ export function SweepCard({
       <div className="dark mt-auto flex items-center gap-3 border-t border-[#4A514E] pt-3.5 text-[15px] leading-snug text-[#B9BFBC]">
         <AchievementBadge achievement={sweep.badge} size={44} />
         <span>
-          <SweepGoal sweep={sweep} />
+          <SweepGoal sweep={sweep} canPlay={canPlay} />
         </span>
       </div>
     </section>

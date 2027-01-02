@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { scope } = await params;
   const name = isAchievementScope(scope) ? `${SCOPE_INFO[scope].name} ` : "";
   return {
-    title: `${name}Achievements | Saltong Hub`,
+    title: `${name}Achievements`,
     robots: { index: false },
   };
 }
