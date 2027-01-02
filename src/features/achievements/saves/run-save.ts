@@ -1,6 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { areCheckedSavesEnabled } from "@/lib/feature-switches";
 import { createServiceRoleClient } from "@/lib/supabase/admin-server";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/types";
@@ -24,8 +23,6 @@ export async function runSave<Round>(
     playerId: string
   ) => PromiseLike<{ data: unknown; error: unknown }>
 ): Promise<SaveResult<Round>> {
-  if (!areCheckedSavesEnabled()) return { ok: false, reason: "failed" };
-
   const session = await createClient();
   const { data: claimsData } = await session.auth.getClaims();
   const playerId = claimsData?.claims?.sub;

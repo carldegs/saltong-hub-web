@@ -14,13 +14,11 @@ export function ResultsButton({
   gameDate,
   round,
   userId,
-  checkedSaves,
 }: {
   gameDate: string;
   isLive: boolean;
   round: HexRound;
   userId?: string;
-  checkedSaves?: boolean;
 }) {
   const { isOpen, onOpenChange } = useModalStore((state) => state);
   const [hasSeenHowToPlay, setHasSeenHowToPlay] = useLocalStorage(
@@ -50,7 +48,6 @@ export function ResultsButton({
         gameDate={gameDate}
         round={round}
         userId={userId}
-        checkedSaves={checkedSaves}
         defaultTab={defaultTab}
       />
       <Button

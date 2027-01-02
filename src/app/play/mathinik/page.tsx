@@ -7,10 +7,7 @@ import { getFormattedDateInPh, isFormattedDateInFuture } from "@/utils/time";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AchievementsUiProvider } from "@/features/achievements/unlocks/achievements-ui";
-import {
-  areCheckedSavesEnabled,
-  isAchievementsUiEnabled,
-} from "@/lib/feature-switches";
+import { isAchievementsUiEnabled } from "@/lib/feature-switches";
 import { createClient } from "@/lib/supabase/server";
 import UnauthorizedErrorPage from "@/app/components/unauthorized-error-page";
 import { MATHINIK_CONFIG } from "@/features/mathinik/config";
@@ -128,7 +125,6 @@ export default async function MathinikPage(props: Props) {
             roundId={roundId}
             date={date}
             userId={claimsData?.claims?.sub}
-            checkedSaves={areCheckedSavesEnabled()}
           />
         </main>
       </div>

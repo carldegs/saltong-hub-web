@@ -45,15 +45,12 @@ select results_eq('select count(*)::int from public."saltong-hex-user-rounds"', 
 select results_eq('select count(*)::int from public."sudoku-user-rounds"', array[1], 'sees only own Sudoku rounds');
 select results_eq('select count(*)::int from public."mathinik-user-rounds"', array[0], 'sees no other Mathinik rounds');
 select results_eq('select count(*)::int from public."user-game-stats"', array[0], 'sees no other game stats');
-select lives_ok($$insert into public."saltong-user-rounds" ("userId", "startedAt", answer, date, mode)
-  values ('a0000000-0000-4000-8000-000000000001', now(), '', '1999-01-02', 'classic')$$, 'can add own word round');
 select throws_ok($$insert into public."saltong-user-rounds" ("userId", "startedAt", answer, date, mode)
-  values ('a0000000-0000-4000-8000-000000000002', now(), '', '1999-01-02', 'classic')$$, '42501', null, 'cannot add a word round for someone else');
+  values ('a0000000-0000-4000-8000-000000000001', now(), '', '1999-01-02', 'classic')$$, '42501', null, 'cannot add a word round directly');
+select throws_ok($$update public."saltong-user-rounds" set "solvedTurn" = 1$$, '42501', null, 'cannot change a word round directly');
 select throws_ok($$insert into public."saltong-hex-user-rounds" ("userId", date)
-  values ('a0000000-0000-4000-8000-000000000003', '1999-01-01')$$, '42501', null, 'cannot add a Hex round for someone else');
-select lives_ok($$insert into public."saltong-hex-user-rounds" ("userId", date, "liveScore")
-  values ('a0000000-0000-4000-8000-000000000001', '1999-01-01', 12)
-  on conflict ("userId", date) do update set "liveScore" = excluded."liveScore"$$, 'can update own Hex round');
+  values ('a0000000-0000-4000-8000-000000000001', '1999-01-02')$$, '42501', null, 'cannot add a Hex round directly');
+select throws_ok($$update public."saltong-hex-user-rounds" set "liveScore" = 99$$, '42501', null, 'cannot change a Hex round directly');
 select throws_ok($$insert into public."sudoku-user-rounds" ("userId", date, mode, "roundId")
   values ('a0000000-0000-4000-8000-000000000001', '1999-01-02', 'easy', 2)$$, '42501', null, 'cannot write Sudoku rounds directly');
 select throws_ok('delete from public."saltong-user-rounds"', '42501', null, 'cannot delete rounds');
@@ -61,7 +58,7 @@ select throws_ok('truncate public."saltong-user-rounds"', '42501', null, 'cannot
 
 select results_eq($$select count(*)::int from public.get_group_members_rounds('a0000000-0000-4000-8000-0000000000aa', '1999-01-01', 'classic')$$, array[2], 'a member sees the whole word leaderboard');
 select results_eq($$select "solvedTurn" from public.get_group_members_rounds('a0000000-0000-4000-8000-0000000000aa', '1999-01-01', 'classic')$$, array[2, 3], 'results are ordered by guesses');
-select results_eq($$select "liveScore" from public.get_group_members_hex_rounds('a0000000-0000-4000-8000-0000000000aa', '1999-01-01')$$, array[20, 12], 'a member sees the whole Hex leaderboard');
+select results_eq($$select "liveScore" from public.get_group_members_hex_rounds('a0000000-0000-4000-8000-0000000000aa', '1999-01-01')$$, array[20, 10], 'a member sees the whole Hex leaderboard');
 
 reset role; select pg_temp.as_player('a0000000-0000-4000-8000-000000000003');
 select is_empty($$select * from public.get_group_members_rounds('a0000000-0000-4000-8000-0000000000aa', '1999-01-01', 'classic')$$, 'an outsider sees no word leaderboard');

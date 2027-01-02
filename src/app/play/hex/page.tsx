@@ -3,10 +3,7 @@ import { notFound } from "next/navigation";
 import { Navbar, NavbarBrand } from "../../../components/shared/navbar";
 import { getFormattedHexDateInPh, isFormattedDateInFuture } from "@/utils/time";
 import { AchievementsUiProvider } from "@/features/achievements/unlocks/achievements-ui";
-import {
-  areCheckedSavesEnabled,
-  isAchievementsUiEnabled,
-} from "@/lib/feature-switches";
+import { isAchievementsUiEnabled } from "@/lib/feature-switches";
 import GameWrapper from "@/features/hex/components/game-wrapper";
 import { HexStoreProvider } from "@/features/hex/providers/hex-store-provider";
 import { Metadata } from "next";
@@ -113,7 +110,6 @@ export default async function SaltongHexPage({
     });
   }
 
-  const checkedSaves = areCheckedSavesEnabled();
   const rootLetters = getCharSet(round.rootWord ?? "");
   const letters = rootLetters.filter((letter) => letter !== round.centerLetter);
 
@@ -143,7 +139,6 @@ export default async function SaltongHexPage({
               isLive={isLive}
               round={round}
               userId={userData?.claims.sub}
-              checkedSaves={checkedSaves}
             />
             <NavbarUser />
           </div>
@@ -163,7 +158,6 @@ export default async function SaltongHexPage({
                 roundData={round}
                 isLive={isLive}
                 userId={userData?.claims.sub}
-                checkedSaves={checkedSaves}
               />
             </HydrationBoundary>
           </main>

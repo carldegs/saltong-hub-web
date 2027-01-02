@@ -254,17 +254,14 @@ export default function PlayArea({
   roundId,
   date,
   userId,
-  checkedSaves = false,
 }: {
   round: MathinikRound;
   roundId?: number;
   date: string;
   userId?: string;
-  /** Saves go through the server, which checks them and awards badges. */
-  checkedSaves?: boolean;
 }) {
   const saveResult = useResultSave<MathinikResult>({
-    enabled: checkedSaves && !!userId,
+    enabled: !!userId,
     userId,
     game: "mathinik",
     round: date,
@@ -827,8 +824,7 @@ export default function PlayArea({
   );
 
   // A round solved live can only be improved on its own day.
-  const canSolveAgain =
-    checkedSaves && !!userId && date === getFormattedDateInPh();
+  const canSolveAgain = !!userId && date === getFormattedDateInPh();
   const solvedActions = (
     <div className="mx-auto mt-2 flex w-full max-w-lg gap-2 lg:mt-4">
       {canSolveAgain && (

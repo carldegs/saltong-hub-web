@@ -13,18 +13,11 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import {
-  areCheckedSavesEnabled,
   arePublicProfilesEnabled,
   isAchievementsUiEnabled,
 } from "./feature-switches";
 
 const switches = [
-  ["ACHIEVEMENTS_SAVES_ENABLED", areCheckedSavesEnabled],
-  ["ACHIEVEMENTS_UI_ENABLED", isAchievementsUiEnabled],
-  ["PUBLIC_PROFILES_ENABLED", arePublicProfilesEnabled],
-] as const;
-
-const playerSwitches = [
   ["ACHIEVEMENTS_UI_ENABLED", isAchievementsUiEnabled],
   ["PUBLIC_PROFILES_ENABLED", arePublicProfilesEnabled],
 ] as const;
@@ -48,22 +41,14 @@ describe("feature switches", () => {
     expect(await read()).toBe(true);
   });
 
-  it.each(playerSwitches)(
-    "%s is on only for listed players",
-    async (name, read) => {
-      vi.stubEnv(name, "player-1, player-22");
-      expect(await read()).toBe(true);
-      player.id = "player-22";
-      expect(await read()).toBe(true);
-      player.id = "player-2";
-      expect(await read()).toBe(false);
-      player.id = undefined;
-      expect(await read()).toBe(false);
-    }
-  );
-
-  it("never turns saves on for only some players", () => {
-    vi.stubEnv("ACHIEVEMENTS_SAVES_ENABLED", "player-1");
-    expect(areCheckedSavesEnabled()).toBe(false);
+  it.each(switches)("%s is on only for listed players", async (name, read) => {
+    vi.stubEnv(name, "player-1, player-22");
+    expect(await read()).toBe(true);
+    player.id = "player-22";
+    expect(await read()).toBe(true);
+    player.id = "player-2";
+    expect(await read()).toBe(false);
+    player.id = undefined;
+    expect(await read()).toBe(false);
   });
 });

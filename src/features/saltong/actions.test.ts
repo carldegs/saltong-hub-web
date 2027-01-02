@@ -19,7 +19,6 @@ const input = {
 
 describe("saveSaltongRound", () => {
   beforeEach(() => {
-    vi.stubEnv("ACHIEVEMENTS_SAVES_ENABLED", "true");
     mocks.getClaims.mockResolvedValue({ data: { claims: { sub: "player" } } });
     mocks.rpc.mockResolvedValue({
       data: {
@@ -52,15 +51,6 @@ describe("saveSaltongRound", () => {
       p_grid: "isdabata",
       p_save_ref: input.saveRef,
     });
-  });
-
-  it("does nothing while the switch is off", async () => {
-    vi.stubEnv("ACHIEVEMENTS_SAVES_ENABLED", "");
-    await expect(saveSaltongRound(input)).resolves.toEqual({
-      ok: false,
-      reason: "failed",
-    });
-    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
   it("asks a signed-out player to sign in", async () => {
