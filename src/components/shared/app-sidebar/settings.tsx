@@ -32,6 +32,7 @@ export async function SettingsSidebarMenu() {
               <Link
                 href={`/u/${profile.username}`}
                 className="flex w-full items-center gap-3"
+                prefetch={false}
               >
                 <User className="h-4 w-4" />
                 <span className="flex items-center">

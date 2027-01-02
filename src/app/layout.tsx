@@ -7,7 +7,6 @@ import { ThemeProvider } from "@/components/shared/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/shared/app-sidebar";
-import { cookies } from "next/headers";
 const fontSans = FontSans({
   subsets: ["latin"],
   variable: "--font-sans",
@@ -57,17 +56,12 @@ export const viewport: Viewport = {
   themeColor: "#252827",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const shouldInjectToolbar = process.env.NODE_ENV === "development";
-
-  const cookieStore = await cookies();
-  const sidebarState = cookieStore.get("sidebar:state")?.value;
-  const defaultOpen =
-    sidebarState === undefined ? true : sidebarState === "true";
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -86,7 +80,7 @@ export default async function RootLayout({
               enableSystem
               disableTransitionOnChange
             >
-              <SidebarProvider defaultOpen={defaultOpen}>
+              <SidebarProvider>
                 <AppSidebar />
                 <div className="flex min-h-dvh w-full flex-col">
                   <div className="flex w-full flex-1 flex-col">{children}</div>

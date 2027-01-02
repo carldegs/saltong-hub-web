@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FOOTER_LINK_GROUPS } from "./footer-links";
 import { shouldShowAppFooter } from "./footer-visibility";
+import HoverPrefetchLink from "./hover-prefetch-link";
 
 export function AppFooter() {
   const pathname = usePathname();
@@ -16,13 +16,13 @@ export function AppFooter() {
   return (
     <footer className="bg-muted/10 border-t">
       <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-8 text-sm sm:px-6 lg:grid-cols-[auto_1fr] lg:items-start">
-        <Link
+        <HoverPrefetchLink
           href="/"
           aria-label="Saltong Hub home"
           className="focus-visible:ring-ring w-fit rounded-md focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           <Image src="/hub.svg" alt="Saltong Hub" width={48} height={48} />
-        </Link>
+        </HoverPrefetchLink>
         <nav aria-label="Footer navigation">
           <div className="grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-4">
             {FOOTER_LINK_GROUPS.map((group) => (
@@ -39,9 +39,12 @@ export function AppFooter() {
                 <ul className="text-muted-foreground mt-3 space-y-2">
                   {group.links.map((link) => (
                     <li key={link.href}>
-                      <Link className="hover:text-foreground" href={link.href}>
+                      <HoverPrefetchLink
+                        className="hover:text-foreground"
+                        href={link.href}
+                      >
                         {link.label}
-                      </Link>
+                      </HoverPrefetchLink>
                     </li>
                   ))}
                 </ul>
