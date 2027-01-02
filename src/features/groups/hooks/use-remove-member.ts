@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { refreshAccount } from "@/features/account/use-account";
 import { removeGroupMemberAction } from "../actions";
 import { GroupMemberWithProfile } from "../types";
 
@@ -42,6 +43,7 @@ export function useRemoveGroupMember() {
       }
     },
     onSuccess: (data, params) => {
+      void refreshAccount(queryClient);
       // Always refetch after error or success to ensure consistency
       queryClient.invalidateQueries({
         queryKey: ["group-members", params.groupId],

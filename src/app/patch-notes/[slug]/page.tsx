@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getBlogPosts, getBlogPost, isAdmin } from "../utils";
+import { getBlogPosts, getBlogPost, SHOW_DRAFTS } from "../utils";
 import { Navbar } from "@/components/shared/navbar";
 import HomeNavbarBrand from "@/app/components/home-navbar-brand";
 import { User, ArrowLeft, Info } from "lucide-react";
@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { TableOfContents } from "./components/table-of-contents";
 import { BlogDate } from "../components/blog-date";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { createClient } from "@/lib/supabase/server";
 import { JsonLd } from "@/components/seo/json-ld";
 import { articleJsonLd, breadcrumbJsonLd } from "@/lib/structured-data";
 
@@ -33,8 +32,12 @@ function extractHeadings(content: string) {
   return headings;
 }
 
+// Recent posts show a relative date ("2 days ago"), so refresh hourly.
+export const revalidate = 3600;
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
-  const posts = getBlogPosts();
+  const posts = getBlogPosts(SHOW_DRAFTS);
 
   return posts.map((post) => ({
     slug: post.slug,
@@ -47,9 +50,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
-  const isAdminUser = await isAdmin(supabase);
-  const post = getBlogPost(slug, isAdminUser);
+  const post = getBlogPost(slug, SHOW_DRAFTS);
   if (!post) {
     return;
   }
@@ -75,9 +76,7 @@ export default async function BlogPost({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = await createClient();
-  const isAdminUser = await isAdmin(supabase);
-  const post = getBlogPost(slug, isAdminUser);
+  const post = getBlogPost(slug, SHOW_DRAFTS);
 
   if (!post) {
     notFound();
@@ -179,7 +178,8 @@ export default async function BlogPost({
                 <Alert className="mb-8 border-yellow-500/50 bg-yellow-50 dark:bg-yellow-950/20">
                   <Info className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
                   <AlertDescription className="text-yellow-800 dark:text-yellow-200">
-                    This is a draft post and is only visible to administrators.
+                    This is a draft post and is only visible in local
+                    development.
                   </AlertDescription>
                 </Alert>
               )}

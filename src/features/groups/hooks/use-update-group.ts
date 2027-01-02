@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { refreshAccount } from "@/features/account/use-account";
 import { updateGroupAction } from "../actions";
 
 export function useUpdateGroup() {
@@ -22,6 +23,7 @@ export function useUpdateGroup() {
       queryClient.setQueryData(["group", params.groupId], data.group);
 
       // Invalidate related queries
+      void refreshAccount(queryClient);
       queryClient.invalidateQueries({
         queryKey: ["group", params.groupId],
       });

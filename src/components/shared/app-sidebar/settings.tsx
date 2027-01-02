@@ -1,30 +1,29 @@
+"use client";
+
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { Settings, BookOpen, Info, User, Shield } from "lucide-react";
+import { useAccount } from "@/features/account/use-account";
+import { Settings, BookOpen, Info, User } from "lucide-react";
 import CompleteProfileDialog from "@/features/profiles/components/complete-profile";
-import { getProfileFormData } from "@/features/profiles/utils";
 
-export async function SettingsSidebarMenu() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-
-  const userId = data?.claims?.sub;
-
-  const { profile, isTemporaryProfile, avatarOptions } =
-    (await getProfileFormData(supabase, data?.claims)) ?? {};
-
-  // Check if user is an admin
-  const allowedAdmins =
-    process.env.ADMIN_USER_IDS?.split(",").map((id) => id.trim()) || [];
-  const isAdmin = userId && allowedAdmins.includes(userId);
+export function SettingsSidebarMenu() {
+  const { data: account, isPending } = useAccount();
+  const { userId, profile, isTemporaryProfile, avatarOptions } = account ?? {};
 
   return (
     <SidebarMenu>
+      {isPending && (
+        <SidebarMenuItem aria-hidden className="signed-in:block hidden">
+          <div className="flex h-8 items-center gap-3 p-2 text-sm opacity-50">
+            <User className="h-4 w-4" />
+            Profile
+          </div>
+        </SidebarMenuItem>
+      )}
       {!!userId && (
         <SidebarMenuItem>
           <SidebarMenuButton className="h-auto py-1.5" asChild>
@@ -32,6 +31,7 @@ export async function SettingsSidebarMenu() {
               <Link
                 href={`/u/${profile.username}`}
                 className="flex w-full items-center gap-3"
+                prefetch={false}
               >
                 <User className="h-4 w-4" />
                 <span className="flex items-center">
@@ -97,21 +97,6 @@ export async function SettingsSidebarMenu() {
           </Link>
         </SidebarMenuButton>
       </SidebarMenuItem>
-
-      {isAdmin && (
-        <SidebarMenuItem>
-          <SidebarMenuButton className="h-auto py-1.5" asChild>
-            <Link
-              href="/admin"
-              className="flex w-full items-center gap-3"
-              prefetch={false}
-            >
-              <Shield className="h-4 w-4" />
-              <span className="text-sm">Admin</span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      )}
     </SidebarMenu>
   );
 }

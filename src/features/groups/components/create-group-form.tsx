@@ -15,7 +15,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { useMutation } from "@tanstack/react-query";
+import { refreshAccount } from "@/features/account/use-account";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -28,6 +29,7 @@ type CreateGroupFormData = z.infer<typeof createGroupFormSchema>;
 
 export default function CreateGroupForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const form = useForm<CreateGroupFormData>({
     resolver: zodResolver(createGroupFormSchema),
     defaultValues: {
@@ -46,6 +48,7 @@ export default function CreateGroupForm() {
       );
     },
     onSuccess: (data) => {
+      void refreshAccount(queryClient);
       router.push(`/groups/${data.group.id}`);
       router.refresh();
     },

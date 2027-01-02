@@ -1,5 +1,6 @@
 import React from "react";
 import AccountSection from "./components/account-section";
+import AdminSection from "./components/admin-section";
 import GeneralSection from "./components/general-section";
 import AboutSection from "./components/about-section";
 import SupportSection from "./components/support-section";
@@ -33,6 +34,7 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-0 px-0">
             <AccountSection />
+            <AdminSection />
             <GeneralSection />
             <AboutSection />
             <SupportSection />
