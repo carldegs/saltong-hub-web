@@ -20,6 +20,7 @@ import { ConsentManager } from "./consent-manager";
 import { SITE_URL } from "@/lib/seo";
 import { GlassDistortionFilterDefs } from "@/components/shared/glass-distortion-filter";
 import { AppFooter } from "@/components/shared/app-footer";
+import { ResendSaves } from "@/features/achievements/saves/resend-saves";
 
 const APP_NAME = "Saltong Hub";
 const APP_TITLE_TEMPLATE = "%s | Saltong Hub";
@@ -80,6 +81,7 @@ export default async function RootLayout({
         <GlassDistortionFilterDefs />
         <ConsentManager>
           <ReactQueryClientProvider>
+            <ResendSaves />
             <ThemeProvider
               attribute="class"
               defaultTheme="system"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   clearPendingSave,
@@ -13,6 +13,7 @@ import {
   showSaveFailed,
 } from "@/features/achievements/saves/save-toasts";
 import { SaveError } from "@/features/achievements/saves/types";
+import { useResume } from "@/features/achievements/saves/use-resume";
 import { saveHexRound } from "../actions";
 import type { HexUserRound, HexUserRoundPrimaryKeys } from "../types";
 
@@ -22,7 +23,11 @@ export type PendingHexSave = { saveRef: string; word?: string };
 export const readPendingHexSaves = (userId: string, date: string) =>
   readPendingSave<PendingHexSave[]>(userId, "hex", date) ?? [];
 
-function removePendingHexSave(userId: string, date: string, saveRef: string) {
+export function removePendingHexSave(
+  userId: string,
+  date: string,
+  saveRef: string
+) {
   const left = readPendingHexSaves(userId, date).filter(
     (save) => save.saveRef !== saveRef
   );
@@ -158,11 +163,5 @@ export function useResumeHexSaves({
   ...round
 }: HexUserRoundPrimaryKeys & { enabled: boolean }) {
   const { resume } = useCheckedHexSave(round);
-  const resumed = useRef(false);
-
-  useEffect(() => {
-    if (!enabled || resumed.current) return;
-    resumed.current = true;
-    resume();
-  }, [enabled, resume]);
+  useResume(enabled, resume);
 }

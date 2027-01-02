@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback } from "react";
 import { useMutation } from "@tanstack/react-query";
 import {
   clearPendingSave,
@@ -9,13 +9,14 @@ import {
 } from "./pending-saves";
 import { hideSaveFailed, showSaveFailed } from "./save-toasts";
 import { SaveError, type SaveResult } from "./types";
+import { useResume } from "./use-resume";
 
 type PendingResult<T> = { saveRef: string; result: T };
 
 /**
  * Saves a finished round through the server, for games that save once at the
- * end. A save that fails stays on this device and is tried again when the page
- * reopens.
+ * end. A save that fails stays on this device and is tried again when the
+ * connection returns or any page opens.
  */
 export function useResultSave<T>({
   enabled,
@@ -53,13 +54,10 @@ export function useResultSave<T>({
     },
   });
 
-  const resumed = useRef(false);
-  useEffect(() => {
-    if (!enabled || resumed.current) return;
-    resumed.current = true;
+  useResume(enabled, () => {
     const pending = readPendingSave<PendingResult<T>>(userId, game, round);
     if (pending) mutate(pending);
-  }, [enabled, game, mutate, round, userId]);
+  });
 
   return useCallback(
     (result: T) => {

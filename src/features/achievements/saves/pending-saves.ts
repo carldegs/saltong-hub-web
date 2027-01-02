@@ -10,6 +10,30 @@ const memory = new Map<string, string>();
 const keyFor = (playerId: string, game: string, round: string) =>
   `${PREFIX}${playerId}:${game}:${round}`;
 
+function pendingKeys() {
+  if (typeof window === "undefined") return [];
+  try {
+    return [
+      ...new Set([...memory.keys(), ...Object.keys(window.localStorage)]),
+    ].filter((key) => key.startsWith(PREFIX));
+  } catch {
+    return [...memory.keys()];
+  }
+}
+
+/** Whether anyone who plays on this device has something waiting. */
+export const hasPendingSaves = () => pendingKeys().length > 0;
+
+export const listPendingSaves = (playerId: string) =>
+  pendingKeys()
+    .filter((key) => key.startsWith(`${PREFIX}${playerId}:`))
+    .map((key) => {
+      const [game, ...round] = key
+        .slice(PREFIX.length + playerId.length + 1)
+        .split(":");
+      return { game, round: round.join(":") };
+    });
+
 export function readPendingSave<T>(
   playerId: string,
   game: string,
