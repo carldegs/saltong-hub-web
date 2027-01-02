@@ -31,6 +31,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { isPangram, getNumLettersFromWordId } from "../utils";
 import ShareButtons from "@/components/shared/share-buttons";
+import { RoundAchievements } from "@/features/achievements/unlocks/round-achievements";
 import { sendEvent } from "@/lib/analytics";
 import { HexRound } from "../types";
 import { useCheckedHexSave } from "../hooks/checked-save";
@@ -78,7 +79,9 @@ function ResultsDialogComponent({
   wordList,
   round,
   defaultTab = "share",
+  userId,
 }: Omit<RootCredenzaProps, "children"> & {
+  userId?: string;
   guessedWords: string[];
   wordList: string[];
   round: HexRound;
@@ -206,6 +209,13 @@ function ResultsDialogComponent({
                   </div>
                 </div>
               </div>
+
+              <RoundAchievements
+                userId={userId}
+                game="hex"
+                round={round.date}
+                onlyUnlocks
+              />
 
               <ShareButtons title="Saltong Hex" message={shareText} />
 
@@ -384,6 +394,7 @@ export default function ResultsDialog({
         guessedWords={userRound?.guessedWords ?? []}
         wordList={parsedWords}
         round={round}
+        userId={userId}
         isRevealed={!!userRound?.isRevealed}
         defaultTab={defaultTab}
         onRevealAnswers={() => {

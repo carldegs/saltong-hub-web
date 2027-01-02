@@ -14,6 +14,9 @@ import {
 } from "@/features/achievements/saves/save-toasts";
 import { SaveError } from "@/features/achievements/saves/types";
 import { useResume } from "@/features/achievements/saves/use-resume";
+import { useAchievementsUi } from "@/features/achievements/unlocks/achievements-ui";
+import { trackRound } from "@/features/achievements/unlocks/round-unlocks";
+import { showUnlockToast } from "@/features/achievements/unlocks/unlock-toast";
 import { saveHexRound } from "../actions";
 import type { HexUserRound, HexUserRoundPrimaryKeys } from "../types";
 
@@ -71,6 +74,7 @@ export function withPendingHexSaves(
  */
 export function useCheckedHexSave({ userId, date }: HexUserRoundPrimaryKeys) {
   const queryClient = useQueryClient();
+  const showsUnlocks = useAchievementsUi();
 
   const showRound = useCallback(
     (update: (saved: HexUserRound | null) => HexUserRound | null) =>
@@ -114,6 +118,8 @@ export function useCheckedHexSave({ userId, date }: HexUserRoundPrimaryKeys) {
         }
 
         showRound(() => result.round);
+        const added = trackRound(userId, "hex", date).saved(result.unlocked);
+        if (showsUnlocks) showUnlockToast(added);
         if (result.status === "conflict") {
           showSaveConflict("You already revealed the answers for this round.");
         }

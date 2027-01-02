@@ -1025,6 +1025,8 @@ export default function PlayArea({
       </div>
 
       <MathinikResultsSheet
+        date={date}
+        userId={userId}
         open={resultsOpen}
         onOpenChange={setResultsOpen}
         round={round}

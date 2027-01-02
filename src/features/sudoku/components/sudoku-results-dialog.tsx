@@ -17,6 +17,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { RoundAchievements } from "@/features/achievements/unlocks/round-achievements";
 import ResultPlayMoreCard from "@/features/game-registry/components/result-play-more-card";
 import ResultShareButtons from "@/features/game-registry/components/result-share-buttons";
 import ContributeItem from "@/features/saltong/components/results/contribute-item";
@@ -158,6 +159,7 @@ function SudokuNextDifficultyItem({ mode }: { mode: SudokuMode }) {
 }
 
 export default function SudokuResultsDialog({
+  userId,
   mode,
   date,
   roundId,
@@ -167,6 +169,7 @@ export default function SudokuResultsDialog({
   mistakeCount,
   moveCount,
 }: {
+  userId?: string;
   mode: SudokuMode;
   date: string;
   roundId: number;
@@ -286,6 +289,11 @@ export default function SudokuResultsDialog({
           </div>
 
           <div className="flex w-full flex-col gap-4 py-6">
+            <RoundAchievements
+              userId={userId}
+              game="sudoku"
+              round={`${date}:${mode}`}
+            />
             <ResultPlayMoreCard
               currentGameId="sudoku"
               currentMode={mode}

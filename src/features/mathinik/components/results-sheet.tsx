@@ -6,6 +6,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { RoundAchievements } from "@/features/achievements/unlocks/round-achievements";
 import ResultPlayMoreCard from "@/features/game-registry/components/result-play-more-card";
 import ResultShareButtons from "@/features/game-registry/components/result-share-buttons";
 import ContributeItem from "@/features/saltong/components/results/contribute-item";
@@ -66,6 +67,8 @@ function HighlightTile({
 }
 
 export function MathinikResultsSheet({
+  userId,
+  date,
   open,
   onOpenChange,
   round,
@@ -76,6 +79,8 @@ export function MathinikResultsSheet({
   completedAt,
   elapsedText,
 }: {
+  userId?: string;
+  date: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   round: MathinikRound;
@@ -175,6 +180,7 @@ export function MathinikResultsSheet({
           </div>
 
           <div className="flex w-full flex-col gap-4 py-6">
+            <RoundAchievements userId={userId} game="mathinik" round={date} />
             <ResultPlayMoreCard currentGameId="mathinik" />
             <ContributeItem />
           </div>

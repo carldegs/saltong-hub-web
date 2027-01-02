@@ -6,7 +6,11 @@ import {
 import { getFormattedDateInPh, isFormattedDateInFuture } from "@/utils/time";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { areCheckedSavesEnabled } from "@/lib/feature-switches";
+import { AchievementsUiProvider } from "@/features/achievements/unlocks/achievements-ui";
+import {
+  areCheckedSavesEnabled,
+  isAchievementsUiEnabled,
+} from "@/lib/feature-switches";
 import { createClient } from "@/lib/supabase/server";
 import UnauthorizedErrorPage from "@/app/components/unauthorized-error-page";
 import { MATHINIK_CONFIG } from "@/features/mathinik/config";
@@ -86,46 +90,48 @@ export default async function MathinikPage(props: Props) {
   });
 
   return (
-    <div className="grid h-svh w-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
-      <JsonLd
-        data={gameJsonLd({
-          name: "Mathinik",
-          description:
-            "A daily numbers puzzle that challenges players to reach a target.",
-          path: "/play/mathinik",
-          genre: "Puzzle game",
-        })}
-      />
-      <Navbar colorScheme={navbarColorScheme} hideUserDropdown>
-        <NavbarBrand
-          colorScheme={navbarColorScheme}
-          title="Mathinik"
-          boxed={`#${roundId}`}
-          icon={MATHINIK_CONFIG.icon}
-          href="/"
-          prefetch={false}
+    <AchievementsUiProvider enabled={await isAchievementsUiEnabled()}>
+      <div className="grid h-svh w-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
+        <JsonLd
+          data={gameJsonLd({
+            name: "Mathinik",
+            description:
+              "A daily numbers puzzle that challenges players to reach a target.",
+            path: "/play/mathinik",
+            genre: "Puzzle game",
+          })}
         />
-        <div className="flex gap-1.5">
-          <MathinikHowToPlayDialog />
-          <Button variant="outline" asChild>
-            <Link href={MATHINIK_CONFIG.vaultPath} prefetch={false}>
-              <VaultIcon />
-              <span className="hidden md:block">Vault</span>
-            </Link>
-          </Button>
-        </div>
-      </Navbar>
-      <main
-        className={`${playPageBackgroundVariants({ colorScheme: "teal" })} min-h-0 overflow-hidden`}
-      >
-        <PlayArea
-          round={generated}
-          roundId={roundId}
-          date={date}
-          userId={claimsData?.claims?.sub}
-          checkedSaves={areCheckedSavesEnabled()}
-        />
-      </main>
-    </div>
+        <Navbar colorScheme={navbarColorScheme} hideUserDropdown>
+          <NavbarBrand
+            colorScheme={navbarColorScheme}
+            title="Mathinik"
+            boxed={`#${roundId}`}
+            icon={MATHINIK_CONFIG.icon}
+            href="/"
+            prefetch={false}
+          />
+          <div className="flex gap-1.5">
+            <MathinikHowToPlayDialog />
+            <Button variant="outline" asChild>
+              <Link href={MATHINIK_CONFIG.vaultPath} prefetch={false}>
+                <VaultIcon />
+                <span className="hidden md:block">Vault</span>
+              </Link>
+            </Button>
+          </div>
+        </Navbar>
+        <main
+          className={`${playPageBackgroundVariants({ colorScheme: "teal" })} min-h-0 overflow-hidden`}
+        >
+          <PlayArea
+            round={generated}
+            roundId={roundId}
+            date={date}
+            userId={claimsData?.claims?.sub}
+            checkedSaves={areCheckedSavesEnabled()}
+          />
+        </main>
+      </div>
+    </AchievementsUiProvider>
   );
 }

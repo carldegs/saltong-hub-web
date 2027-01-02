@@ -36,6 +36,7 @@ import { getProfileById } from "@/features/profiles/queries/get-profile";
 import { createClient } from "@/lib/supabase/client";
 import ResultPlayMoreCard from "@/features/game-registry/components/result-play-more-card";
 import ContributeItem from "./contribute-item";
+import { RoundAchievements } from "@/features/achievements/unlocks/round-achievements";
 import { sendEvent } from "@/lib/analytics";
 
 export const RESULTS_MODAL_ID = "results";
@@ -142,6 +143,7 @@ export default function ResultsDialog({
           )}
 
           <div className="flex w-full flex-col gap-4 py-6">
+            <RoundAchievements userId={userId} game={mode} round={date} />
             <GroupLeaderboardsCard
               userId={userId}
               mode={roundData.mode}

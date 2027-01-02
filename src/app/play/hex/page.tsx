@@ -2,7 +2,11 @@ import { notFound } from "next/navigation";
 
 import { Navbar, NavbarBrand } from "../../../components/shared/navbar";
 import { getFormattedHexDateInPh, isFormattedDateInFuture } from "@/utils/time";
-import { areCheckedSavesEnabled } from "@/lib/feature-switches";
+import { AchievementsUiProvider } from "@/features/achievements/unlocks/achievements-ui";
+import {
+  areCheckedSavesEnabled,
+  isAchievementsUiEnabled,
+} from "@/lib/feature-switches";
 import GameWrapper from "@/features/hex/components/game-wrapper";
 import { HexStoreProvider } from "@/features/hex/providers/hex-store-provider";
 import { Metadata } from "next";
@@ -114,55 +118,57 @@ export default async function SaltongHexPage({
   const letters = rootLetters.filter((letter) => letter !== round.centerLetter);
 
   return (
-    <div className="grid min-h-screen w-full grid-rows-[auto_1fr]">
-      <JsonLd
-        data={gameJsonLd({
-          name: "Saltong Hex",
-          description: "A daily Filipino word-finding puzzle.",
-          path: "/play/hex",
-        })}
-      />
-      <Navbar colorScheme={gameSettings.colorScheme} hideUserDropdown>
-        <NavbarBrand
-          colorScheme={gameSettings.colorScheme}
-          title="Saltong"
-          name="Hex"
-          boxed={`#${round.roundId}`}
-          icon="/hex.svg"
-          href="/"
-          prefetch={false}
-        />
-        <div className="flex gap-1.5">
-          <ResultsButton
-            gameDate={round.date}
-            isLive={isLive}
-            round={round}
-            userId={userData?.claims.sub}
-            checkedSaves={checkedSaves}
-          />
-          <NavbarUser />
-        </div>
-      </Navbar>
-      <HexStoreProvider
-        initialState={{
-          letters,
-        }}
-      >
-        <main
-          className={playPageBackgroundVariants({
-            colorScheme: gameSettings.colorScheme,
+    <AchievementsUiProvider enabled={await isAchievementsUiEnabled()}>
+      <div className="grid min-h-screen w-full grid-rows-[auto_1fr]">
+        <JsonLd
+          data={gameJsonLd({
+            name: "Saltong Hex",
+            description: "A daily Filipino word-finding puzzle.",
+            path: "/play/hex",
           })}
-        >
-          <HydrationBoundary state={dehydrate(queryClient)}>
-            <GameWrapper
-              roundData={round}
+        />
+        <Navbar colorScheme={gameSettings.colorScheme} hideUserDropdown>
+          <NavbarBrand
+            colorScheme={gameSettings.colorScheme}
+            title="Saltong"
+            name="Hex"
+            boxed={`#${round.roundId}`}
+            icon="/hex.svg"
+            href="/"
+            prefetch={false}
+          />
+          <div className="flex gap-1.5">
+            <ResultsButton
+              gameDate={round.date}
               isLive={isLive}
+              round={round}
               userId={userData?.claims.sub}
               checkedSaves={checkedSaves}
             />
-          </HydrationBoundary>
-        </main>
-      </HexStoreProvider>
-    </div>
+            <NavbarUser />
+          </div>
+        </Navbar>
+        <HexStoreProvider
+          initialState={{
+            letters,
+          }}
+        >
+          <main
+            className={playPageBackgroundVariants({
+              colorScheme: gameSettings.colorScheme,
+            })}
+          >
+            <HydrationBoundary state={dehydrate(queryClient)}>
+              <GameWrapper
+                roundData={round}
+                isLive={isLive}
+                userId={userData?.claims.sub}
+                checkedSaves={checkedSaves}
+              />
+            </HydrationBoundary>
+          </main>
+        </HexStoreProvider>
+      </div>
+    </AchievementsUiProvider>
   );
 }

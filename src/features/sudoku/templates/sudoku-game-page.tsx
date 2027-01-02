@@ -4,7 +4,11 @@ import UnauthorizedErrorPage from "@/app/components/unauthorized-error-page";
 import NavbarUser from "@/components/shared/navbar-user";
 import { Navbar, NavbarBrand } from "@/components/shared/navbar";
 import { Button } from "@/components/ui/button";
-import { areCheckedSavesEnabled } from "@/lib/feature-switches";
+import { AchievementsUiProvider } from "@/features/achievements/unlocks/achievements-ui";
+import {
+  areCheckedSavesEnabled,
+  isAchievementsUiEnabled,
+} from "@/lib/feature-switches";
 import { createClient } from "@/lib/supabase/server";
 import { playPageBackgroundVariants } from "@/components/shared/play-page-background";
 import { ComponentProps } from "react";
@@ -68,47 +72,49 @@ export default async function SudokuGamePage({
   const generated = await getSudokuPuzzle(date, mode);
 
   return (
-    <div className="grid min-h-svh w-full grid-rows-[auto_1fr]">
-      <Navbar colorScheme={navbarColorScheme} hideUserDropdown>
-        <NavbarBrand
-          colorScheme={navbarColorScheme}
-          title="Sudoku"
-          subtitle={modeConfig.displayName}
-          boxed={`#${roundId}`}
-          icon={SUDOKU_CONFIG.icon}
-          href="/"
-          prefetch={false}
-        />
-        <div className="flex gap-1.5">
-          <SudokuTodayDropdown />
-          <SudokuHowToPlay />
-          <Button variant="outline" asChild>
-            <Link href={`/play${getSudokuVaultPath()}`} prefetch={false}>
-              <VaultIcon />
-              <span className="hidden md:block">Vault</span>
-            </Link>
-          </Button>
-          <NavbarUser />
-        </div>
-      </Navbar>
-
-      <main
-        className={`${playPageBackgroundVariants({ colorScheme: "orange" })} min-h-0 overflow-hidden`}
-      >
-        <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col px-2 py-2 sm:px-4 sm:py-4 lg:py-8">
-          <div className="grid h-full min-h-0">
-            <SudokuGrid
-              puzzle={generated.puzzle}
-              solution={generated.solution}
-              mode={mode}
-              date={date}
-              roundId={roundId}
-              userId={claimsData?.claims?.sub}
-              checkedSaves={areCheckedSavesEnabled()}
-            />
+    <AchievementsUiProvider enabled={await isAchievementsUiEnabled()}>
+      <div className="grid min-h-svh w-full grid-rows-[auto_1fr]">
+        <Navbar colorScheme={navbarColorScheme} hideUserDropdown>
+          <NavbarBrand
+            colorScheme={navbarColorScheme}
+            title="Sudoku"
+            subtitle={modeConfig.displayName}
+            boxed={`#${roundId}`}
+            icon={SUDOKU_CONFIG.icon}
+            href="/"
+            prefetch={false}
+          />
+          <div className="flex gap-1.5">
+            <SudokuTodayDropdown />
+            <SudokuHowToPlay />
+            <Button variant="outline" asChild>
+              <Link href={`/play${getSudokuVaultPath()}`} prefetch={false}>
+                <VaultIcon />
+                <span className="hidden md:block">Vault</span>
+              </Link>
+            </Button>
+            <NavbarUser />
           </div>
-        </div>
-      </main>
-    </div>
+        </Navbar>
+
+        <main
+          className={`${playPageBackgroundVariants({ colorScheme: "orange" })} min-h-0 overflow-hidden`}
+        >
+          <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col px-2 py-2 sm:px-4 sm:py-4 lg:py-8">
+            <div className="grid h-full min-h-0">
+              <SudokuGrid
+                puzzle={generated.puzzle}
+                solution={generated.solution}
+                mode={mode}
+                date={date}
+                roundId={roundId}
+                userId={claimsData?.claims?.sub}
+                checkedSaves={areCheckedSavesEnabled()}
+              />
+            </div>
+          </div>
+        </main>
+      </div>
+    </AchievementsUiProvider>
   );
 }
