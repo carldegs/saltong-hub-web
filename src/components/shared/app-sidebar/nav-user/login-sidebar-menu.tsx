@@ -12,8 +12,7 @@ export default function LoginSidebarMenu({
   className?: string;
 }) {
   const { setOpenMobile } = useSidebar();
-  // Prerendered signed-out pages render under an internal /signed-out path.
-  const currPathname = usePathname()?.replace(/^\/signed-out(?=\/)/, "");
+  const currPathname = usePathname();
 
   return (
     <Button

@@ -1,7 +1,6 @@
 import fs from "fs";
 import path from "path";
 import { format, formatDistanceToNow, differenceInDays } from "date-fns";
-import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type BlogMetadata = {
   title: string;
@@ -73,12 +72,16 @@ function getMDXData(dir: string): BlogPost[] {
   });
 }
 
-export function getBlogPosts(isAdmin: boolean = false): BlogPost[] {
+// The pages are prerendered and the same for everyone, so drafts only show in
+// local development.
+export const SHOW_DRAFTS = process.env.NODE_ENV === "development";
+
+export function getBlogPosts(includeDrafts: boolean = false): BlogPost[] {
   const allPosts = getMDXData(
     path.join(process.cwd(), "src", "app", "patch-notes", "posts")
   );
-  // Filter out draft posts unless user is admin
-  if (isAdmin) {
+  // Filter out draft posts unless asked for
+  if (includeDrafts) {
     return allPosts;
   }
   return allPosts.filter((post) => !post.metadata.draft);
@@ -86,15 +89,15 @@ export function getBlogPosts(isAdmin: boolean = false): BlogPost[] {
 
 export function getBlogPost(
   slug: string,
-  isAdmin: boolean = false
+  includeDrafts: boolean = false
 ): BlogPost | undefined {
   const allPosts = getMDXData(
     path.join(process.cwd(), "src", "app", "patch-notes", "posts")
   );
   const post = allPosts.find((post) => post.slug === slug);
 
-  // Return undefined for draft posts unless user is admin (will trigger 404)
-  if (post?.metadata.draft && !isAdmin) {
+  // Return undefined for draft posts unless asked for (will trigger 404)
+  if (post?.metadata.draft && !includeDrafts) {
     return undefined;
   }
 
@@ -130,22 +133,4 @@ export function formatDate(date: string, includeRelative = false) {
     display: fullDate,
     full: fullDate,
   };
-}
-
-// TODO: Utilize this everywhere admin check is needed
-export async function isAdmin(supabase: SupabaseClient): Promise<boolean> {
-  try {
-    const { data, error } = await supabase.auth.getClaims();
-
-    if (error || !data?.claims) {
-      return false;
-    }
-
-    const allowedAdmins =
-      process.env.ADMIN_USER_IDS?.split(",").map((id) => id.trim()) || [];
-
-    return allowedAdmins.includes(data.claims.sub);
-  } catch {
-    return false;
-  }
 }

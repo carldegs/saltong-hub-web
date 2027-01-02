@@ -1,11 +1,13 @@
 import { useSupabaseClient } from "@/lib/supabase/client";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { refreshAccount } from "@/features/account/use-account";
 import { insertProfile } from "../queries/insert-profile";
 import { Profile } from "../types";
 import { upsertProfile } from "../queries/upsert-profile";
 
 export function useInsertProfileMutation() {
   const supabase = useSupabaseClient();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (params: Omit<Profile, "created_at" | "updated_at">) => {
@@ -17,11 +19,13 @@ export function useInsertProfileMutation() {
 
       return data;
     },
+    onSuccess: () => refreshAccount(queryClient),
   });
 }
 
 export function useUpdateProfileMutation() {
   const supabase = useSupabaseClient();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (
@@ -35,5 +39,6 @@ export function useUpdateProfileMutation() {
 
       return data;
     },
+    onSuccess: () => refreshAccount(queryClient),
   });
 }

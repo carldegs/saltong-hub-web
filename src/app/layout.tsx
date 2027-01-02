@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { AccountSync } from "@/features/account/account-sync";
+import { SESSION_HINT_SCRIPT } from "@/features/account/session-hint";
 import { AppSidebar } from "@/components/shared/app-sidebar";
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -71,6 +73,7 @@ export default function RootLayout({
       <body
         className={cn("bg-background font-sans antialiased", fontSans.variable)}
       >
+        <script dangerouslySetInnerHTML={{ __html: SESSION_HINT_SCRIPT }} />
         <GlassDistortionFilterDefs />
         <ConsentManager>
           <ReactQueryClientProvider>
@@ -80,6 +83,7 @@ export default function RootLayout({
               enableSystem
               disableTransitionOnChange
             >
+              <AccountSync />
               <SidebarProvider>
                 <AppSidebar />
                 <div className="flex min-h-dvh w-full flex-col">

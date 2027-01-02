@@ -2,6 +2,7 @@ import { useSupabaseClient } from "@/lib/supabase/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { GroupMember, Profile } from "../types";
 import { insertProfile } from "@/features/profiles/queries/insert-profile";
+import { refreshAccount } from "@/features/account/use-account";
 import { joinGroupAction } from "../actions";
 
 export function useJoinGroup() {
@@ -21,6 +22,7 @@ export function useJoinGroup() {
       return data;
     },
     onSuccess: () => {
+      void refreshAccount(queryClient);
       queryClient.invalidateQueries({ queryKey: ["user-groups"] });
       queryClient.invalidateQueries({ queryKey: ["leaderboards"] });
       queryClient.invalidateQueries({ queryKey: ["group-leaderboards"] });
@@ -30,6 +32,7 @@ export function useJoinGroup() {
 
 export function useInsertProfileAndJoinGroupMutation() {
   const supabase = useSupabaseClient();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (params: {
@@ -53,5 +56,7 @@ export function useInsertProfileAndJoinGroupMutation() {
 
       return { insertProfileData, joinGroupData };
     },
+    // The profile can be saved even when joining fails.
+    onSettled: () => refreshAccount(queryClient),
   });
 }

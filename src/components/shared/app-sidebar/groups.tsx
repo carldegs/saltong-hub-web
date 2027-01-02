@@ -1,3 +1,5 @@
+"use client";
+
 import ProfileAvatar from "@/app/components/profile-avatar";
 import {
   SidebarGroup,
@@ -7,24 +9,38 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { getRecentUserGroups } from "@/features/groups/queries/get-group";
-import { GLOBAL_LEADERBOARD_INVITE_CODE } from "@/features/groups/global-leaderboard";
-import { createClient } from "@/lib/supabase/server";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAccount } from "@/features/account/use-account";
+import { cn } from "@/lib/utils";
 import { ChevronRightIcon, PlusCircleIcon } from "lucide-react";
 import Link from "next/link";
 
-export async function GroupsSidebarMenu() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getClaims();
+// Reserves space for as many groups as this browser showed last time.
+function GroupsSkeleton() {
+  return (
+    <div
+      aria-hidden
+      className="h-[calc(var(--sidebar-groups,1)*2rem)] overflow-hidden"
+    >
+      {["w-28", "w-20", "w-24"].map((width) => (
+        <div key={width} className="flex h-8 items-center gap-3 px-2">
+          <Skeleton className="size-4 rounded-full" />
+          <Skeleton className={cn("h-3", width)} />
+        </div>
+      ))}
+    </div>
+  );
+}
 
-  if (error || !data?.claims) {
+export function GroupsSidebarMenu() {
+  const { data: account, isPending } = useAccount();
+
+  if (!account && !isPending) {
     return null;
   }
 
-  const recentGroups = await getRecentUserGroups(supabase, data.claims.sub);
-
   return (
-    <SidebarGroup>
+    <SidebarGroup className={cn(isPending && "signed-in:flex hidden")}>
       <SidebarGroupLabel>GROUPS</SidebarGroupLabel>
       <SidebarGroupAction
         className="mr-4 text-sm whitespace-nowrap hover:underline"
@@ -36,30 +52,26 @@ export async function GroupsSidebarMenu() {
         </Link>
       </SidebarGroupAction>
       <SidebarMenu className="gap-0">
-        {recentGroups
-          .filter(
-            (group) => group.inviteCode !== GLOBAL_LEADERBOARD_INVITE_CODE
-          )
-          .slice(0, 3)
-          .map(({ avatarUrl, id, name }) => (
-            <SidebarMenuItem key={id}>
-              <SidebarMenuButton className="h-auto py-1.5" asChild>
-                <Link
-                  href={`/groups/${id}`}
-                  className="flex w-full items-center gap-3"
-                  prefetch={false}
-                >
-                  <ProfileAvatar
-                    path={avatarUrl ?? ""}
-                    fallback={name}
-                    profileType="group"
-                    className="size-4"
-                  />
-                  <span className="text-sm">{name}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+        {isPending && <GroupsSkeleton />}
+        {account?.groups.map(({ avatarUrl, id, name }) => (
+          <SidebarMenuItem key={id} className="animate-in fade-in duration-200">
+            <SidebarMenuButton className="h-auto py-1.5" asChild>
+              <Link
+                href={`/groups/${id}`}
+                className="flex w-full items-center gap-3"
+                prefetch={false}
+              >
+                <ProfileAvatar
+                  path={avatarUrl ?? ""}
+                  fallback={name}
+                  profileType="group"
+                  className="size-4"
+                />
+                <span className="text-sm">{name}</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        ))}
         <SidebarMenuItem>
           <SidebarMenuButton className="h-auto py-1.5" asChild>
             <Link

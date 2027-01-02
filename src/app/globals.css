@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant signed-in (html[data-signed-in] &);
 
 @utility text-stroke-* {
   -webkit-text-stroke-width: calc(--value(integer) * 1px);

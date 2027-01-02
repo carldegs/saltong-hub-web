@@ -12,10 +12,11 @@ export const config = {
        * Match all request paths except for the ones starting with:
        * - _next/static (static files)
        * - _next/image (image optimization files)
-       * and files served as they are (images, manifest, robots, sitemap, ads).
+       * - files served as they are (images, manifest, robots, sitemap, ads)
+       * - prerendered pages, where the browser refreshes the session itself
        */
       source:
-        "/((?!_next/static|_next/image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|txt|xml)$).*)",
+        "/((?!_next/static|_next/image|(?:about|balita|contact|contribute|filipino-wordle|how-to-play|patch-notes|policies)(?:/|$)|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|json|txt|xml)$).*)",
       /*
        * Only visitors with a Supabase session cookie have a session to refresh.
        * The pattern is loose on purpose: an unexpected match only costs one

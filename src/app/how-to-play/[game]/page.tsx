@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PlayIcon, VaultIcon } from "lucide-react";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Navbar, NavbarBrand } from "@/components/shared/navbar";
-import NavbarUser from "@/components/shared/navbar-user";
+import NavbarAccount from "@/components/shared/navbar-account";
 import { playPageBackgroundVariants } from "@/components/shared/play-page-background";
 import { Button } from "@/components/ui/button";
 import { HOW_TO_PLAY_INTROS } from "@/features/game-registry/how-to-play-copy";
@@ -49,6 +49,8 @@ const MATHINIK_RULES = [
   "Only positive whole numbers are allowed.",
   "Division only works when there is no remainder. You cannot do 5 ÷ 2.",
 ] as const;
+
+export const dynamicParams = false;
 
 type Props = { params: Promise<{ game: string }> };
 
@@ -102,7 +104,7 @@ function GuideNavbar({ guide }: { guide: GameGuide }) {
             <span className="hidden md:block">Vault</span>
           </Link>
         </Button>
-        <NavbarUser />
+        <NavbarAccount />
       </div>
     </Navbar>
   );

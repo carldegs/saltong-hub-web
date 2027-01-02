@@ -18,7 +18,7 @@ import NavUser from "./nav-user";
 import { GroupsSidebarMenu } from "./groups";
 import { OtherGamesSidebarMenu } from "./other-games";
 
-export async function AppSidebar() {
+export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader>

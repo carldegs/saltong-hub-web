@@ -3,21 +3,21 @@ import Link from "next/link";
 import Image from "next/image";
 import { Navbar } from "@/components/shared/navbar";
 import HomeNavbarBrand from "../components/home-navbar-brand";
-import { getBlogPosts, isAdmin } from "./utils";
+import { getBlogPosts, SHOW_DRAFTS } from "./utils";
 import { ArrowRight } from "lucide-react";
 import { BlogDate } from "./components/blog-date";
 import { Badge } from "@/components/ui/badge";
-import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
   title: "Patch Notes | Saltong Hub",
   description: "Read the latest updates and announcements from Saltong Hub",
 };
 
-export default async function BlogPage() {
-  const supabase = await createClient();
-  const isAdminUser = await isAdmin(supabase);
-  const posts = getBlogPosts(isAdminUser).sort(
+// Recent posts show a relative date ("2 days ago"), so refresh hourly.
+export const revalidate = 3600;
+
+export default function BlogPage() {
+  const posts = getBlogPosts(SHOW_DRAFTS).sort(
     (a, b) =>
       new Date(b.metadata.publishedAt).getTime() -
       new Date(a.metadata.publishedAt).getTime()
