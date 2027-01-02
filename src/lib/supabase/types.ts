@@ -668,6 +668,21 @@ export type Database = {
         };
         Returns: Json;
       };
+      save_sudoku_round: {
+        Args: {
+          p_date: string;
+          p_grid: string;
+          p_hint_count: number;
+          p_mistake_count: number;
+          p_mode: string;
+          p_move_count: number;
+          p_round_id: number;
+          p_save_ref: string;
+          p_started_at: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       [_ in never]: never;

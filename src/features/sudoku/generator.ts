@@ -165,11 +165,15 @@ export class Grid extends Generator {
     }
   }
 
+  /** Only the answer. Much faster than making the whole puzzle. */
+  public getSolution(seed: string) {
+    this.fillGrid(seed);
+    return [...this.grid];
+  }
+
   public generate(options: GenerateOptions) {
     const { seed } = options;
-    this.fillGrid(seed);
-
-    const solution = [...this.grid];
+    const solution = this.getSolution(seed);
     const targetRemovals =
       "removals" in options
         ? options.removals
