@@ -436,6 +436,7 @@ export default function SudokuGrid({
       </div>
 
       <SudokuResultsDialog
+        userId={userId}
         mode={mode}
         date={date}
         roundId={roundId}

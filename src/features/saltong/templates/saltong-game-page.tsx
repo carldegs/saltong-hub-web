@@ -22,7 +22,11 @@ import {
 import NavbarUser from "@/components/shared/navbar-user";
 import VaultButton from "../components/vault/vault-button";
 import HowToPlayDialog from "../components/how-to-play";
-import { areCheckedSavesEnabled } from "@/lib/feature-switches";
+import { AchievementsUiProvider } from "@/features/achievements/unlocks/achievements-ui";
+import {
+  areCheckedSavesEnabled,
+  isAchievementsUiEnabled,
+} from "@/lib/feature-switches";
 import { cn } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/json-ld";
 import { gameJsonLd } from "@/lib/structured-data";
@@ -85,49 +89,51 @@ async function SaltongGamePage({
   }
 
   return (
-    <div className="grid min-h-screen w-full grid-rows-[auto_1fr]">
-      <Navbar
-        colorScheme={
-          colorScheme as ComponentProps<typeof Navbar>["colorScheme"]
-        }
-        hideUserDropdown
-      >
-        <NavbarBrand
+    <AchievementsUiProvider enabled={await isAchievementsUiEnabled()}>
+      <div className="grid min-h-screen w-full grid-rows-[auto_1fr]">
+        <Navbar
           colorScheme={
             colorScheme as ComponentProps<typeof Navbar>["colorScheme"]
           }
-          boxed={`#${round.roundId}`}
-          icon={icon}
-          name={displayName}
-          href="/"
-        />
-        <div className="flex gap-1.5">
-          <HowToPlayDialog mode={mode} />
-          <VaultButton mode={mode} />
-
-          <NavbarUser />
-        </div>
-      </Navbar>
-      <div
-        className={cn(
-          playPageBackgroundVariants({ colorScheme }),
-          "flex flex-col"
-        )}
-      >
-        {/* Client-side: refresh when PH date != game date and no `d` override */}
-        <AutoRefreshOnNewDay gameDate={round.date} />
-        <HydrationBoundary state={dehydrate(queryClient)}>
-          <GameWrapper
-            maxTries={maxTries}
-            wordLen={wordLen}
-            roundData={round}
-            isLive={isLive}
-            userId={claimsData?.claims?.sub}
-            checkedSaves={areCheckedSavesEnabled()}
+          hideUserDropdown
+        >
+          <NavbarBrand
+            colorScheme={
+              colorScheme as ComponentProps<typeof Navbar>["colorScheme"]
+            }
+            boxed={`#${round.roundId}`}
+            icon={icon}
+            name={displayName}
+            href="/"
           />
-        </HydrationBoundary>
+          <div className="flex gap-1.5">
+            <HowToPlayDialog mode={mode} />
+            <VaultButton mode={mode} />
+
+            <NavbarUser />
+          </div>
+        </Navbar>
+        <div
+          className={cn(
+            playPageBackgroundVariants({ colorScheme }),
+            "flex flex-col"
+          )}
+        >
+          {/* Client-side: refresh when PH date != game date and no `d` override */}
+          <AutoRefreshOnNewDay gameDate={round.date} />
+          <HydrationBoundary state={dehydrate(queryClient)}>
+            <GameWrapper
+              maxTries={maxTries}
+              wordLen={wordLen}
+              roundData={round}
+              isLive={isLive}
+              userId={claimsData?.claims?.sub}
+              checkedSaves={areCheckedSavesEnabled()}
+            />
+          </HydrationBoundary>
+        </div>
       </div>
-    </div>
+    </AchievementsUiProvider>
   );
 }
 

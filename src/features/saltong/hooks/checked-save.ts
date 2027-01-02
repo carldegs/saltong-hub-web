@@ -14,6 +14,7 @@ import {
 } from "@/features/achievements/saves/save-toasts";
 import { SaveError } from "@/features/achievements/saves/types";
 import { useResume } from "@/features/achievements/saves/use-resume";
+import { trackRound } from "@/features/achievements/unlocks/round-unlocks";
 import { saveSaltongRound } from "../actions";
 import type { SaltongMode, SaltongUserRound } from "../types";
 
@@ -87,7 +88,11 @@ export function useCheckedSaltongSave({
       if (!result.ok) throw new SaveError(result.reason);
       return result;
     },
+    onMutate: ({ round }) => {
+      if (round.endedAt) trackRound(userId, mode, date).saving();
+    },
     onSuccess: (result, { round, saveRef }) => {
+      trackRound(userId, mode, date).saved(result.unlocked);
       hideSaveFailed();
       const pending = readPendingSaltongSave(userId, mode, date);
       const isLatest = !pending || pending.saveRef === saveRef;
@@ -111,7 +116,9 @@ export function useCheckedSaltongSave({
         clearPendingSave(userId, mode, date);
         queryClient.invalidateQueries({ queryKey });
       }
-      showSaveFailed(reason, () => mutate(save));
+      const retry = () => mutate(save);
+      trackRound(userId, mode, date).failed(reason, retry);
+      showSaveFailed(reason, retry);
     },
   });
 

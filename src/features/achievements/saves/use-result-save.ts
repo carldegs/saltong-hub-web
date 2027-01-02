@@ -10,6 +10,7 @@ import {
 import { hideSaveFailed, showSaveFailed } from "./save-toasts";
 import { SaveError, type SaveResult } from "./types";
 import { useResume } from "./use-resume";
+import { trackRound } from "../unlocks/round-unlocks";
 
 type PendingResult<T> = { saveRef: string; result: T };
 
@@ -43,14 +44,18 @@ export function useResultSave<T>({
       if (!response.ok) throw new SaveError(response.reason);
       return response;
     },
-    onSuccess: () => {
+    onMutate: () => trackRound(userId, game, round).saving(),
+    onSuccess: ({ unlocked }) => {
+      trackRound(userId, game, round).saved(unlocked);
       clearPendingSave(userId, game, round);
       hideSaveFailed();
     },
     onError: (error, pending) => {
       const reason = error instanceof SaveError ? error.reason : "failed";
       if (reason === "invalid") clearPendingSave(userId, game, round);
-      showSaveFailed(reason, () => mutate(pending));
+      const retry = () => mutate(pending);
+      trackRound(userId, game, round).failed(reason, retry);
+      showSaveFailed(reason, retry);
     },
   });
 
