@@ -1,7 +1,10 @@
+import { ChevronRightIcon } from "lucide-react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { AchievementBadge } from "../badge/achievement-badge";
 import { getAchievementsByScope } from "../catalog";
 import { SCOPE_INFO } from "../games";
+import { getAchievementsPath, getBadgePath } from "../paths";
 import type { BadgeLookup } from "../progress";
 import type { AchievementScope } from "../types";
 import { ProgressBar } from "./progress-bar";
@@ -14,9 +17,11 @@ export const PANEL_CLASS =
 export function ScopeCard({
   scope,
   lookup,
+  username,
 }: {
   scope: AchievementScope;
   lookup: BadgeLookup;
+  username: string;
 }) {
   const { name, titleClass, fillClass } = SCOPE_INFO[scope];
   const series = lookup.getSeries(scope);
@@ -48,6 +53,15 @@ export function ScopeCard({
             {earnedCount} of {total} earned
           </div>
         </div>
+        <Link
+          prefetch={false}
+          href={getAchievementsPath(username, scope)}
+          aria-label={`See all ${total} ${name} badges`}
+          className="-mr-1.5 ml-auto flex h-11 items-center gap-0.5 px-1.5 text-[15px] font-semibold whitespace-nowrap"
+        >
+          See all
+          <ChevronRightIcon aria-hidden className="size-4.25" />
+        </Link>
       </div>
 
       <div
@@ -63,39 +77,42 @@ export function ScopeCard({
           )}
         >
           {series.map((item) => (
-            <li
-              key={item.series}
-              className={cn(
-                "flex min-w-0 flex-col items-center text-center text-[13px] leading-tight font-semibold @3xl/main:text-sm",
-                !item.earnedCount && "text-muted-foreground"
-              )}
-            >
-              <AchievementBadge
-                achievement={item.best.achievement}
-                locked={!item.best.earned}
-                className="size-14.5 @3xl/main:size-18"
-              />
-              <span
-                aria-hidden
-                className="mt-2 mb-1.5 flex h-1.5 gap-0.75 @3xl/main:gap-1"
+            <li key={item.series}>
+              <Link
+                href={getBadgePath(username, item.best.achievement)}
+                prefetch={false}
+                className={cn(
+                  "flex min-w-0 flex-col items-center text-center text-[13px] leading-tight font-semibold @3xl/main:text-sm",
+                  !item.earnedCount && "text-muted-foreground"
+                )}
               >
-                {item.badges.length > 1 &&
-                  item.badges.map((badge) => (
-                    <span
-                      key={badge.achievement.id}
-                      className={cn(
-                        "size-1.25 rounded-full @3xl/main:size-1.5",
-                        badge.earned
-                          ? fillClass
-                          : "bg-[#CBD0D3] dark:bg-[#4B5157]"
-                      )}
-                    />
-                  ))}
-              </span>
-              {item.label}
-              <span className="sr-only">
-                , {item.earnedCount} of {item.badges.length} earned
-              </span>
+                <AchievementBadge
+                  achievement={item.best.achievement}
+                  locked={!item.best.earned}
+                  className="size-14.5 @3xl/main:size-18"
+                />
+                <span
+                  aria-hidden
+                  className="mt-2 mb-1.5 flex h-1.5 gap-0.75 @3xl/main:gap-1"
+                >
+                  {item.badges.length > 1 &&
+                    item.badges.map((badge) => (
+                      <span
+                        key={badge.achievement.id}
+                        className={cn(
+                          "size-1.25 rounded-full @3xl/main:size-1.5",
+                          badge.earned
+                            ? fillClass
+                            : "bg-[#CBD0D3] dark:bg-[#4B5157]"
+                        )}
+                      />
+                    ))}
+                </span>
+                {item.label}
+                <span className="sr-only">
+                  , {item.earnedCount} of {item.badges.length} earned
+                </span>
+              </Link>
             </li>
           ))}
         </ul>
@@ -107,7 +124,11 @@ export function ScopeCard({
           )}
         >
           {next ? (
-            <>
+            <Link
+              href={getBadgePath(username, next.achievement)}
+              prefetch={false}
+              className="flex min-w-0 flex-1 items-center gap-3.5"
+            >
               <AchievementBadge
                 achievement={next.achievement}
                 locked
@@ -133,7 +154,7 @@ export function ScopeCard({
                   </div>
                 )}
               </div>
-            </>
+            </Link>
           ) : (
             <div className="text-sm font-semibold">All badges earned</div>
           )}
