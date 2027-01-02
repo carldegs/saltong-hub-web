@@ -64,7 +64,7 @@ Three switches, read on the server, all off by default. With them off, the app b
 | `ACHIEVEMENTS_UI_ENABLED`    | Achievements pages, new profile, unlock messages, and sharing |
 | `PUBLIC_PROFILES_ENABLED`    | The profile visibility setting and public profiles            |
 
-Each is `true` for everyone, or off when empty. The two screen switches also accept `flag`, which asks Vercel's flags for each signed-in player. That's for trying them on a few players. Saves stay on or off for everyone.
+Each is `true` for everyone, or off when empty. The two screen switches also accept a list of player IDs, separated by commas, for trying them on a few players. Saves stay on or off for everyone.
 
 ## The pull requests
 
@@ -82,17 +82,17 @@ Branches are named `achievements/NN-name`. **DB** marks a PR with a migration. A
 
 ### Saving and awarding
 
-| #   | Branch                     | What's in it                                                                                                         | Needs        | Screenshots                                   |
-| --- | -------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------- |
-| 6   | `06-awards-db` **DB**      | `user_achievements`, the rule catalog, and the evaluator, with the Saltong rules                                     | 3, 4         | None; a diagram of a save becoming a badge    |
-| 7   | `07-saltong-saves`         | Checked saves for Classic, Mini, and Max                                                                             | 6            | A finished round, switch off and on           |
-| 8   | `08-hex-awards-db` **DB**  | Hex rank times, pangram counts, and Hex rules                                                                        | 6            | None; a table of rank cutoffs tested          |
-| 9   | `09-hex-saves`             | Checked saves for each Hex word and for revealing answers. Fast typing can't lose a word.                            | 8            | A round in play and after revealing           |
-| 10  | `10-sudoku-saves` **DB**   | Account saves and rules for Sudoku                                                                                   | 6            | A solved puzzle, and the failed-save message  |
-| 11  | `11-sudoku-hints` **DB**   | Record a hint before showing it, and the no-hints badges                                                             | 10           | A hint in use                                 |
-| 12  | `12-mathinik-saves` **DB** | Account saves, equation checking, the operation count, and rules for Mathinik                                        | 6            | An exact solve                                |
-| 13  | `13-hub-rules` **DB**      | Both sweeps, sweep streaks and counts, and Hub Explorer. Checks that the app and database list the same 132 badges.  | 7, 9, 10, 12 | None; a table of badges per game in each list |
-| 14  | `14-vercel-flags`          | Let Vercel's flags control the achievements screens and public profiles, so they can be tried on a few players first | 3            | None                                          |
+| #   | Branch                     | What's in it                                                                                                                                | Needs        | Screenshots                                   |
+| --- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------- |
+| 6   | `06-awards-db` **DB**      | `user_achievements`, the rule catalog, and the evaluator, with the Saltong rules                                                            | 3, 4         | None; a diagram of a save becoming a badge    |
+| 7   | `07-saltong-saves`         | Checked saves for Classic, Mini, and Max                                                                                                    | 6            | A finished round, switch off and on           |
+| 8   | `08-hex-awards-db` **DB**  | Hex rank times, pangram counts, and Hex rules                                                                                               | 6            | None; a table of rank cutoffs tested          |
+| 9   | `09-hex-saves`             | Checked saves for each Hex word and for revealing answers. Fast typing can't lose a word.                                                   | 8            | A round in play and after revealing           |
+| 10  | `10-sudoku-saves` **DB**   | Account saves and rules for Sudoku                                                                                                          | 6            | A solved puzzle, and the failed-save message  |
+| 11  | `11-sudoku-hints` **DB**   | Record a hint before showing it, and the no-hints badges                                                                                    | 10           | A hint in use                                 |
+| 12  | `12-mathinik-saves` **DB** | Account saves, equation checking, the operation count, and rules for Mathinik                                                               | 6            | An exact solve                                |
+| 13  | `13-hub-rules` **DB**      | Both sweeps, sweep streaks and counts, and Hub Explorer. Checks that the app and database list the same 132 badges.                         | 7, 9, 10, 12 | None; a table of badges per game in each list |
+| 14  | `14-backfill`              | Let the achievements screens and public profiles be tried on a list of players first. The branch keeps the name of the backfill it replaced | 3            | None                                          |
 
 ### Screens
 
@@ -218,8 +218,8 @@ These steps change the live site, so they stay with the owner.
 2. Merge PRs 3–20 in order, and apply their migrations. Players see no change.
 3. Turn on `ACHIEVEMENTS_SAVES_ENABLED`. Finish one round of each game and check that it saves. From here, a win also awards every badge the player's older rounds in that game prove.
 4. Wait a week, so that open tabs pick up the new version. Merge PR 21 and apply its migration.
-5. Try the screens on a few players: create the `achievements-ui` flag in Vercel, set `ACHIEVEMENTS_UI_ENABLED` to `flag`, and redeploy. Choose players in Vercel from then on.
-6. Show them to everyone by setting it to `true` and redeploying. This also stops the requests to Vercel's flags, which are limited or billed.
-7. Check that the privacy policy covers public profiles, then do the same with `PUBLIC_PROFILES_ENABLED` and the `public-profiles` flag whenever you're ready.
+5. Try the screens on a few players: set `ACHIEVEMENTS_UI_ENABLED` to their account IDs, separated by commas, and redeploy.
+6. Show them to everyone by setting it to `true` and redeploying.
+7. Check that the privacy policy covers public profiles, then do the same with `PUBLIC_PROFILES_ENABLED` whenever you're ready.
 
 If something goes wrong in steps 3, 5, 6, or 7, turn that switch back off. After PR 21 is live, turning saves off would stop rounds from saving, so fix forward instead.
