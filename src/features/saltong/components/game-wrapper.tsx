@@ -4,7 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useEventListener, useIsMounted } from "usehooks-ts";
 import Keyboard from "./keyboard";
 import SaltongGrid from "./saltong-grid";
-import { LetterStatus, SaltongMode, SaltongRound } from "../types";
+import {
+  LetterStatus,
+  SaltongMode,
+  SaltongRound,
+  SaltongUserRound,
+} from "../types";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useModalStore } from "@/providers/modal/modal-provider";
@@ -15,6 +20,7 @@ import {
   useSaltongUserRound,
   useSaltongUserRoundMutation,
 } from "../hooks/user-round";
+import { useCheckedSaltongSave } from "../hooks/checked-save";
 import { useSaltongUserStatsMutation } from "../hooks/user-stats";
 import ResultsDialog, { RESULTS_MODAL_ID } from "./results";
 import { useJoinGroup } from "@/features/groups/hooks/use-join-group";
@@ -32,12 +38,15 @@ export default function GameWrapper({
   roundData,
   isLive = false,
   userId,
+  checkedSaves = false,
 }: {
   maxTries: number;
   wordLen: number;
   roundData: SaltongRound;
   isLive?: boolean;
   userId?: string;
+  /** Saves go through the server, which checks them and awards badges. */
+  checkedSaves?: boolean;
 }) {
   const { dict, isLoading: isFetchingDict } = useDictionary(wordLen);
   const { data: userRound } = useSaltongUserRound({
@@ -49,6 +58,30 @@ export default function GameWrapper({
   const { mutate: setAnswer } = useSaltongUserRoundMutation();
   const { mutate: setStats } = useSaltongUserStatsMutation();
   const { mutate: joinSolverGroup } = useJoinGroup();
+  const savesOnServer = checkedSaves && !!userId;
+  const saveRound = useCheckedSaltongSave({
+    enabled: savesOnServer,
+    userId: userId ?? "unauthenticated",
+    mode: roundData.mode as SaltongMode,
+    date: roundData.date,
+    onRoundFinished: (round) => updateStats(round),
+  });
+
+  function updateStats(
+    round: Pick<SaltongUserRound, "isCorrect" | "solvedTurn" | "solvedLive">
+  ) {
+    setStats({
+      userId: userId ?? "unauthenticated",
+      mode: roundData.mode as SaltongMode,
+      roundData: {
+        isCorrect: round.isCorrect,
+        solvedTurn: round.solvedTurn,
+        solvedLive: round.solvedLive,
+        date: roundData.date,
+        roundId: roundData.roundId,
+      },
+    });
+  }
 
   const setOpenModal = useModalStore((state) => state.setOpenModal);
 
@@ -152,7 +185,11 @@ export default function GameWrapper({
         mode: roundData.mode as SaltongMode,
         date: roundData.date,
       };
-      setAnswer(answerData);
+      if (savesOnServer) {
+        saveRound({ ...answerData, updatedAt: new Date().toISOString() });
+      } else {
+        setAnswer(answerData);
+      }
 
       if (
         isCurrAnswerCorrect &&
@@ -175,19 +212,10 @@ export default function GameWrapper({
         );
       }
 
-      // Update stats when the round ends
-      if (isCurrAnswerCorrect || isTriesExceeded) {
-        setStats({
-          userId: userId ?? "unauthenticated",
-          mode: roundData.mode as SaltongMode,
-          roundData: {
-            isCorrect: isCurrAnswerCorrect,
-            solvedTurn: isCurrAnswerCorrect ? grid.length / wordLen : null,
-            solvedLive: isCurrAnswerCorrect && isLive,
-            date: roundData.date,
-            roundId: roundData.roundId,
-          },
-        });
+      // Update stats when the round ends. The server save does this itself once
+      // the result is accepted.
+      if (!savesOnServer && (isCurrAnswerCorrect || isTriesExceeded)) {
+        updateStats(answerData);
       }
 
       // eslint-disable-next-line @typescript-eslint/no-unused-vars

@@ -147,10 +147,13 @@ export default function ResultsDialog({
               mode={roundData.mode}
               date={roundData.date}
             />
-            <StreakCard
-              userStats={userStats!}
-              username={profile?.username ?? "unknown"}
-            />
+            {/* Empty until a player's first result is saved. */}
+            {userStats && (
+              <StreakCard
+                userStats={userStats}
+                username={profile?.username ?? "unknown"}
+              />
+            )}
 
             <ResultPlayMoreCard currentGameId={mode} />
 
