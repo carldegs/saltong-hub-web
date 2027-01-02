@@ -6,5 +6,10 @@ const rootDir = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   resolve: { alias: { "@": resolve(rootDir, "src") } },
-  test: { environment: "node", include: ["src/**/*.test.{ts,tsx}"] },
+  test: {
+    environment: "node",
+    include: ["src/**/*.test.{ts,tsx}"],
+    // It imports "next/headers", which Node can't find without Vite's help.
+    server: { deps: { inline: ["flags"] } },
+  },
 });
