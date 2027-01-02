@@ -6,11 +6,20 @@ import {
   triggerSuccessConfetti,
 } from "@/features/saltong/components/results/utils";
 import { cn } from "@/lib/utils";
-import { getDurationString } from "@/utils/time";
-import { DeleteIcon, Trash2Icon, TrophyIcon } from "lucide-react";
+import { getDurationString, getFormattedDateInPh } from "@/utils/time";
+import {
+  DeleteIcon,
+  Trash2Icon,
+  RotateCcwIcon,
+  TrophyIcon,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useLocalStorage } from "usehooks-ts";
+import { readPendingSave } from "@/features/achievements/saves/pending-saves";
+import { useResultSave } from "@/features/achievements/saves/use-result-save";
+import { saveMathinikRound, type MathinikResult } from "../actions";
+import { getMathinikSteps } from "../solution";
 import { MathinikRound } from "../type";
 import {
   getMathinikEquationError,
@@ -243,10 +252,24 @@ export function removeMathinikEquationRows(
 export default function PlayArea({
   round,
   roundId,
+  date,
+  userId,
+  checkedSaves = false,
 }: {
   round: MathinikRound;
   roundId?: number;
+  date: string;
+  userId?: string;
+  /** Saves go through the server, which checks them and awards badges. */
+  checkedSaves?: boolean;
 }) {
+  const saveResult = useResultSave<MathinikResult>({
+    enabled: checkedSaves && !!userId,
+    userId,
+    game: "mathinik",
+    round: date,
+    send: (result, saveRef) => saveMathinikRound({ ...result, saveRef }),
+  });
   const storageKey = getMathinikStorageKey(round);
   const [storedState, setStoredState] =
     useLocalStorage<StoredMathinikState | null>(storageKey, null);
@@ -408,12 +431,13 @@ export default function PlayArea({
     if (solved && !exactResultShownRef.current) {
       exactResultShownRef.current = true;
       triggerSuccessConfetti();
+      saveResult({ date, steps: getMathinikSteps(equations), startedAt });
       window.setTimeout(() => {
         setCompletedAt(new Date().toISOString());
         setResultsOpen(true);
       }, 0);
     }
-  }, [solved]);
+  }, [date, equations, saveResult, solved, startedAt]);
 
   const setCursorToRow = (rowId: string, slot: MathinikSlotKey) => {
     setCursor({ rowId, slot });
@@ -648,14 +672,31 @@ export default function PlayArea({
     });
   };
 
-  const handleReset = () => {
+  const clearBoard = () => {
     const row = createEquation();
     exactResultShownRef.current = false;
     setStartedAt(new Date().toISOString());
     setCompletedAt(null);
     setEquations([row]);
     setCursor({ rowId: row.id, slot: "first" });
+  };
+
+  const handleReset = () => {
+    clearBoard();
     toast.info("Board reset.");
+  };
+
+  const handleSolveAgain = () => {
+    if (readPendingSave(userId!, "mathinik", date)) {
+      toast.error("Your last answer isn’t saved yet. Try again in a moment.", {
+        position: "top-center",
+      });
+      return;
+    }
+    clearBoard();
+    toast.info("Your saved answer stays unless you find a shorter one.", {
+      position: "top-center",
+    });
   };
 
   const controllerNumberItems = availableNumbers.slice(0, 11);
@@ -783,6 +824,33 @@ export default function PlayArea({
         )
       )}
     </>
+  );
+
+  // A round solved live can only be improved on its own day.
+  const canSolveAgain =
+    checkedSaves && !!userId && date === getFormattedDateInPh();
+  const solvedActions = (
+    <div className="mx-auto mt-2 flex w-full max-w-lg gap-2 lg:mt-4">
+      {canSolveAgain && (
+        <Button
+          size="lg"
+          variant="outline"
+          className="flex-1 font-bold"
+          onClick={handleSolveAgain}
+        >
+          <RotateCcwIcon />
+          Solve Again
+        </Button>
+      )}
+      <Button
+        size="lg"
+        className="flex-1 font-bold"
+        onClick={() => setResultsOpen(true)}
+      >
+        <TrophyIcon />
+        View Results
+      </Button>
+    </div>
   );
 
   return (
@@ -938,16 +1006,7 @@ export default function PlayArea({
             )}
           </div>
 
-          {solved && (
-            <Button
-              size="lg"
-              className="mx-auto mt-2 w-full max-w-sm font-bold"
-              onClick={() => setResultsOpen(true)}
-            >
-              <TrophyIcon />
-              View Results
-            </Button>
-          )}
+          {solved && solvedActions}
         </section>
 
         <section
@@ -961,16 +1020,7 @@ export default function PlayArea({
             {renderDesktopControllerRow([9, 10, -1], MATHINIK_OPERATORS[3])}
           </div>
 
-          {solved && (
-            <Button
-              size="lg"
-              className="mx-auto mt-4 w-full max-w-sm font-bold lg:col-span-2 lg:max-w-lg"
-              onClick={() => setResultsOpen(true)}
-            >
-              <TrophyIcon />
-              View Results
-            </Button>
-          )}
+          {solved && solvedActions}
         </section>
       </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   clearPendingSave,
@@ -13,10 +13,16 @@ import {
   showSaveFailed,
 } from "@/features/achievements/saves/save-toasts";
 import { SaveError } from "@/features/achievements/saves/types";
+import { useResume } from "@/features/achievements/saves/use-resume";
 import { saveSaltongRound } from "../actions";
 import type { SaltongMode, SaltongUserRound } from "../types";
 
-export type PendingSaltongSave = { round: SaltongUserRound; saveRef: string };
+export type PendingSaltongSave = {
+  round: SaltongUserRound;
+  /** The puzzle's number, for the player's stats. */
+  roundId?: number;
+  saveRef: string;
+};
 
 export const readPendingSaltongSave = (
   userId: string,
@@ -41,19 +47,22 @@ export function withPendingSaltongSave(
 
 /**
  * Saves a round through the server, which checks it and awards badges. A save
- * that fails stays on this device and is tried again when the page reopens.
+ * that fails stays on this device and is tried again when the connection returns
+ * or any page opens.
  */
 export function useCheckedSaltongSave({
   enabled,
   userId,
   mode,
   date,
+  roundId,
   onRoundFinished,
 }: {
   enabled: boolean;
   userId: string;
   mode: SaltongMode;
   date: string;
+  roundId?: number;
   /** Runs once, when the server accepts the guess that ends the round. */
   onRoundFinished: (round: SaltongUserRound) => void;
 }) {
@@ -91,7 +100,8 @@ export function useCheckedSaltongSave({
         queryClient.setQueryData(queryKey, result.round);
         showSaveConflict();
       } else if (round.endedAt) {
-        onRoundFinished(result.round);
+        // When it's gone already, ResendSaves sent it and updated the stats.
+        if (pending?.saveRef === saveRef) onRoundFinished(result.round);
         queryClient.invalidateQueries({ queryKey: ["leaderboards"] });
       }
     },
@@ -107,7 +117,7 @@ export function useCheckedSaltongSave({
 
   const save = useCallback(
     (round: SaltongUserRound) => {
-      const pending = { round, saveRef: crypto.randomUUID() };
+      const pending = { round, roundId, saveRef: crypto.randomUUID() };
       writePendingSave(userId, mode, date, pending);
       queryClient.setQueryData(
         ["saltong-user-round", { mode, date, userId }],
@@ -115,14 +125,11 @@ export function useCheckedSaltongSave({
       );
       mutate(pending);
     },
-    [date, mode, mutate, queryClient, userId]
+    [date, mode, mutate, queryClient, roundId, userId]
   );
 
   // Pick up a save that didn't finish last time.
-  const resumed = useRef(false);
-  useEffect(() => {
-    if (!enabled || resumed.current) return;
-    resumed.current = true;
+  useResume(enabled, () => {
     const pending = readPendingSaltongSave(userId, mode, date);
     if (pending) {
       queryClient.setQueryData<SaltongUserRound | null>(
@@ -131,7 +138,7 @@ export function useCheckedSaltongSave({
       );
       mutate(pending);
     }
-  }, [date, enabled, mode, mutate, queryClient, userId]);
+  });
 
   return save;
 }

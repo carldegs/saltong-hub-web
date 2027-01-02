@@ -64,6 +64,7 @@ export default function GameWrapper({
     userId: userId ?? "unauthenticated",
     mode: roundData.mode as SaltongMode,
     date: roundData.date,
+    roundId: roundData.roundId,
     onRoundFinished: (round) => updateStats(round),
   });
 

@@ -6,6 +6,7 @@ import {
 import { getFormattedDateInPh, isFormattedDateInFuture } from "@/utils/time";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { areCheckedSavesEnabled } from "@/lib/feature-switches";
 import { createClient } from "@/lib/supabase/server";
 import UnauthorizedErrorPage from "@/app/components/unauthorized-error-page";
 import { MATHINIK_CONFIG } from "@/features/mathinik/config";
@@ -117,7 +118,13 @@ export default async function MathinikPage(props: Props) {
       <main
         className={`${playPageBackgroundVariants({ colorScheme: "teal" })} min-h-0 overflow-hidden`}
       >
-        <PlayArea round={generated} roundId={roundId} />
+        <PlayArea
+          round={generated}
+          roundId={roundId}
+          date={date}
+          userId={claimsData?.claims?.sub}
+          checkedSaves={areCheckedSavesEnabled()}
+        />
       </main>
     </div>
   );

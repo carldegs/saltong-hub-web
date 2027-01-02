@@ -75,12 +75,12 @@ First solve, volume, streaks, and Difficulty Tour use a shared scope across diff
 
 ### Mathinik
 
-| Achievement type    | Variations                                                 | Unlock rule                                                                                                      |
-| ------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| First result        | **First Exact Solve**                                      | Reach the exact target in one round with a valid expression.                                                     |
-| Volume              | **10, 50, 100, 250, 500, and 1,000 Exact Solves**          | Reach the exact target in that many distinct rounds.                                                             |
-| Live streak         | **7-, 30-, 100-, 250-, 500-, and 1,000-Day Solve Streaks** | Reach the exact target live on that many consecutive dates.                                                      |
-| Solution efficiency | **Three-Step Solve**                                       | Reach the exact target live in three operations or fewer. Count every operation the final expression depends on. |
+| Achievement type    | Variations                                                 | Unlock rule                                                                                                                                                      |
+| ------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First result        | **First Exact Solve**                                      | Reach the exact target in one round with a valid expression.                                                                                                     |
+| Volume              | **10, 50, 100, 250, 500, and 1,000 Exact Solves**          | Reach the exact target in that many distinct rounds.                                                                                                             |
+| Live streak         | **7-, 30-, 100-, 250-, 500-, and 1,000-Day Solve Streaks** | Reach the exact target live on that many consecutive dates.                                                                                                      |
+| Solution efficiency | **Three-Step Solve**                                       | Reach the exact target live in three operations or fewer. Count every operation the final expression depends on. A shorter solve later the same day also counts. |
 
 The Three-Step Solve rule was checked against the current [Mathinik generator](../src/features/mathinik/generator.ts). Of the 30 archived seeds from December 1–30, 2026, 12 admitted an exact solution in three legal operations or fewer. For example, December 3’s target of 726 is reachable as `(10 × 75) − (25 − 1)`. The check used distinct number slots, positive intermediate results, and whole-number division.
 

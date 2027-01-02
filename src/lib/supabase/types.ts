@@ -138,6 +138,7 @@ export type Database = {
           completedAt: string | null;
           date: string;
           equations: string | null;
+          operationCount: number | null;
           roundId: number;
           solvedLive: boolean;
           startedAt: string;
@@ -148,6 +149,7 @@ export type Database = {
           completedAt?: string | null;
           date: string;
           equations?: string | null;
+          operationCount?: number | null;
           roundId: number;
           solvedLive?: boolean;
           startedAt?: string;
@@ -158,6 +160,7 @@ export type Database = {
           completedAt?: string | null;
           date?: string;
           equations?: string | null;
+          operationCount?: number | null;
           roundId?: number;
           solvedLive?: boolean;
           startedAt?: string;
@@ -670,6 +673,18 @@ export type Database = {
           p_save_ref: string;
           p_user: string;
           p_word: string;
+        };
+        Returns: Json;
+      };
+      save_mathinik_round: {
+        Args: {
+          p_date: string;
+          p_equations: string;
+          p_operation_count: number;
+          p_round_id: number;
+          p_save_ref: string;
+          p_started_at: string;
+          p_user: string;
         };
         Returns: Json;
       };
