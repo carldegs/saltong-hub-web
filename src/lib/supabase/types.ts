@@ -622,6 +622,7 @@ export type Database = {
     };
     Functions: {
       can_view_group_results: { Args: { p_group: string }; Returns: boolean };
+      get_achievements: { Args: { p_user: string }; Returns: Json };
       get_group_members_hex_rounds: {
         Args: { p_date: string; p_group: string };
         Returns: {
