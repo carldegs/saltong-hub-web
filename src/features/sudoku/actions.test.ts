@@ -5,7 +5,7 @@ vi.mock("@/features/achievements/saves/run-save", () => ({
   runSave: mocks.runSave,
 }));
 
-import { saveSudokuRound } from "./actions";
+import { recordSudokuHint, saveSudokuRound, startSudokuRound } from "./actions";
 import { Grid } from "./generator";
 import { getSudokuSeed } from "./seeds";
 import { getSudokuModeConfig } from "./utils";
@@ -74,5 +74,15 @@ describe("saveSudokuRound", () => {
       reason: "invalid",
     });
     expect(mocks.runSave).not.toHaveBeenCalled();
+  });
+
+  it("tracks hints for the player in the session", async () => {
+    await startSudokuRound({ date, mode: "hard" });
+    await recordSudokuHint({ date, mode: "bathala" });
+    const round = { p_user: "player", p_date: date, p_round_id: 102 };
+    expect(mocks.rpc.mock.calls).toEqual([
+      ["start_sudoku_round", { ...round, p_mode: "hard" }],
+      ["record_sudoku_hint", { ...round, p_mode: "bathala" }],
+    ]);
   });
 });

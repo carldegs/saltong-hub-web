@@ -5,11 +5,13 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useModalStore } from "@/providers/modal/modal-provider";
 import { LightbulbIcon, XIcon } from "lucide-react";
+import { toast } from "sonner";
 import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import { triggerSuccessConfetti } from "@/features/saltong/components/results/utils";
 import { useResultSave } from "@/features/achievements/saves/use-result-save";
 import { saveSudokuRound, type SudokuResult } from "../actions";
 import { getSudokuHint, type SudokuHint } from "../hints";
+import { useHintTracking } from "../hooks/use-hint-tracking";
 import useSudokuGrid from "../hooks/use-sudoku-grid";
 import { Pos, SudokuCellVisualState, SudokuMode } from "../types";
 import { getIdxFromPos } from "../utils";
@@ -234,6 +236,14 @@ export default function SudokuGrid({
     startedAt,
   ]);
 
+  const { recordHint, isRecording } = useHintTracking({
+    enabled: checkedSaves && !!userId,
+    date,
+    mode,
+    isFresh: isLoaded && !isComplete && moveCount === 0 && hintCount === 0,
+    hintCount,
+  });
+
   const selectCellFromUser = (pos: Pos) => {
     if (hint && (!hint.pos || !isSamePos(hint.pos, pos))) {
       setHint(null);
@@ -294,7 +304,12 @@ export default function SudokuGrid({
     }
   };
 
-  const showHint = () => {
+  const showHint = async () => {
+    if (!(await recordHint())) {
+      toast.error("Couldn’t get a hint. Check your connection and try again.");
+      return;
+    }
+
     const nextHint = getSudokuHint(grid, solution);
 
     setHint(nextHint);
@@ -402,6 +417,7 @@ export default function SudokuGrid({
           onDeleteCandidates={deleteCandidates}
           onClearGrid={clearGrid}
           onHint={showHint}
+          isHintPending={isRecording}
           hintCount={hintCount}
           mistakeCount={mistakeCount}
           readOnly={isComplete}

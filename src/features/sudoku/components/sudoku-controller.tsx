@@ -145,6 +145,7 @@ export default function SudokuController({
   onDeleteCandidates,
   onClearGrid,
   onHint,
+  isHintPending,
   hintCount,
   mistakeCount,
   readOnly,
@@ -166,6 +167,7 @@ export default function SudokuController({
   onDeleteCandidates: () => void;
   onClearGrid: () => void;
   onHint: () => void;
+  isHintPending?: boolean;
   hintCount: number;
   mistakeCount: number;
   readOnly?: boolean;
@@ -193,7 +195,7 @@ export default function SudokuController({
             hintCount > 0 ? `Hint, ${hintCount} used` : "Hint, none used"
           }
           onClick={onHint}
-          disabled={readOnly}
+          disabled={readOnly || isHintPending}
         >
           Hint
         </ModeButton>
