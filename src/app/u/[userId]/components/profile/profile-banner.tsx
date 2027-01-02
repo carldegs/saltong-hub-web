@@ -8,7 +8,11 @@ import { SCOPE_INFO } from "@/features/achievements/games";
 import { getBestBadges } from "@/features/achievements/highlights";
 import { getBadgePath } from "@/features/achievements/paths";
 import type { BadgeLookup } from "@/features/achievements/progress";
+import { CopyProfileLink } from "@/features/profiles/components/copy-profile-link";
 import { cn } from "@/lib/utils";
+
+const BUTTON_CLASS =
+  "h-11 border-[#59605D] bg-transparent px-4 text-[15px] font-semibold text-white hover:bg-white/10 hover:text-white dark:border-[#59605D] dark:bg-transparent dark:hover:bg-white/10";
 
 /** Who the player is, next to their best badges. */
 export function ProfileBanner({
@@ -16,11 +20,17 @@ export function ProfileBanner({
   username,
   avatarUrl,
   lookup,
+  isOwner,
+  isPublic,
 }: {
   displayName: string;
   username: string;
   avatarUrl: string | null;
   lookup: BadgeLookup | null;
+  /** Visitors can't edit. */
+  isOwner: boolean;
+  /** The link only works for others when the profile is public. */
+  isPublic: boolean;
 }) {
   const best = lookup ? getBestBadges(lookup, 5) : [];
 
@@ -43,18 +53,25 @@ export function ProfileBanner({
             </div>
           </div>
         </div>
-        <div className="flex gap-2">
-          <Button
-            asChild
-            variant="outline"
-            className="h-11 border-[#59605D] bg-transparent px-4 text-[15px] font-semibold text-white hover:bg-white/10 hover:text-white dark:border-[#59605D] dark:bg-transparent dark:hover:bg-white/10"
-          >
-            <Link prefetch={false} href="/settings/account">
-              <PencilIcon />
-              Edit
-            </Link>
-          </Button>
-        </div>
+        {(isOwner || isPublic) && (
+          <div className="flex gap-2">
+            {isOwner && (
+              <Button asChild variant="outline" className={BUTTON_CLASS}>
+                <Link prefetch={false} href="/settings/account">
+                  <PencilIcon />
+                  Edit
+                </Link>
+              </Button>
+            )}
+            {isPublic && (
+              <CopyProfileLink
+                username={username}
+                label="Copy link"
+                className={BUTTON_CLASS}
+              />
+            )}
+          </div>
+        )}
       </div>
       {best.length > 0 && (
         <div className="flex flex-col gap-3.5 @3xl/main:w-140 @3xl/main:shrink-0 @3xl/main:gap-4.5">

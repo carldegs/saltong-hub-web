@@ -19,6 +19,8 @@ import { cn } from "@/lib/utils";
 import { PencilIcon, PlayIcon } from "lucide-react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { getAchievementsOwner } from "@/features/achievements/queries/get-achievements-owner";
+import { getProfileMetadata } from "./components/profile/profile-metadata";
 import { PlayerProfile } from "./components/profile/player-profile";
 import { WinRateChart } from "./components/win-rate-chart";
 import { NumberTicker } from "@/components/ui/number-ticker";
@@ -28,7 +30,16 @@ import { Metadata } from "next";
 
 // For now, only the user can view their own profile. Need to setup a public table for profiles later.
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ userId: string }>;
+}): Promise<Metadata> {
+  if (await isAchievementsUiEnabled()) {
+    const owner = await getAchievementsOwner((await params).userId);
+    return getProfileMetadata(owner);
+  }
+
   const supabase = await createClient();
   // TODO: Use route params to view other users' profiles once public profiles are setup.
   const { data: claimsData, error } = await supabase.auth.getClaims();

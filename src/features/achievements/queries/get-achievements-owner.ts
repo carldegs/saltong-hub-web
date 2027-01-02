@@ -1,23 +1,48 @@
 import { cache } from "react";
-import { getCachedProfileById } from "@/features/profiles/queries/get-profile";
-import { isAchievementsUiEnabled } from "@/lib/feature-switches";
+import {
+  getCachedProfileById,
+  getCachedProfileByUsername,
+} from "@/features/profiles/queries/get-profile";
+import {
+  arePublicProfilesEnabled,
+  isAchievementsUiEnabled,
+} from "@/lib/feature-switches";
 import { createClient } from "@/lib/supabase/server";
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+const decode = (value: string) => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
+
 /**
- * Finds whose achievements a `/u/<username or id>` page shows, or null if this
- * visitor can't see them. For now players can only see their own.
+ * Finds whose pages a `/u/<username or id>` address shows, or null if this
+ * visitor can't see them. Every page and its metadata must check this before
+ * reading anything else, because later reads skip the database's access rules.
  */
 export const getAchievementsOwner = cache(async (usernameOrId: string) => {
   if (!(await isAchievementsUiEnabled())) return null;
+  const requested = decode(usernameOrId);
 
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  const playerId = data?.claims?.sub;
-  if (!playerId) return null;
+  const visitorId = data?.claims?.sub;
+  if (visitorId) {
+    const { data: own } = await getCachedProfileById(visitorId);
+    if (own && [own.id, own.username].includes(requested)) {
+      return { ...own, isOwner: true };
+    }
+  }
 
-  const { data: profile } = await getCachedProfileById(playerId);
-  const requested = decodeURIComponent(usernameOrId);
-  return profile && [profile.id, profile.username].includes(requested)
-    ? profile
+  if (!(await arePublicProfilesEnabled())) return null;
+  const { data: profile } = UUID.test(requested)
+    ? await getCachedProfileById(requested)
+    : await getCachedProfileByUsername(requested);
+  return profile?.visibility === "public"
+    ? { ...profile, isOwner: false }
     : null;
 });

@@ -1,6 +1,7 @@
 import { useSupabaseClient } from "@/lib/supabase/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { GroupMember, Profile } from "../types";
+import type { Profile } from "@/features/profiles/types";
+import { GroupMember } from "../types";
 import { insertProfile } from "@/features/profiles/queries/insert-profile";
 import { joinGroupAction } from "../actions";
 

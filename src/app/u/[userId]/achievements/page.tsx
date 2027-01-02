@@ -15,7 +15,7 @@ import { getPlayerAchievements } from "@/features/achievements/queries/get-playe
 import { ACHIEVEMENT_SCOPES } from "@/features/achievements/types";
 
 export const metadata: Metadata = {
-  title: "Achievements | Saltong Hub",
+  title: "Achievements",
   robots: { index: false },
 };
 
@@ -59,7 +59,11 @@ export default async function AchievementsPage({
         {lookup && (
           <div className="grid gap-3 @3xl/main:grid-cols-2 @3xl/main:gap-6">
             {getSweeps(data, lookup).map((sweep) => (
-              <SweepCard key={sweep.title} sweep={sweep} canPlay />
+              <SweepCard
+                key={sweep.title}
+                sweep={sweep}
+                canPlay={owner.isOwner}
+              />
             ))}
           </div>
         )}
