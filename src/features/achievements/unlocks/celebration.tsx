@@ -17,7 +17,7 @@ export function getUnlockColors(scope: AchievementScope) {
 type Bit = [x: number, y: number, size: number, turn: number];
 
 const LAYOUTS: Record<
-  "single" | "many" | "toast",
+  "single" | "many" | "toast" | "imageSingle" | "imageMany",
   { width: number; height: number; center: [number, number]; bits: Bit[] }
 > = {
   single: {
@@ -84,23 +84,76 @@ const LAYOUTS: Record<
       [352, 87, 10, -35],
     ],
   },
+  imageSingle: {
+    width: 400,
+    height: 500,
+    center: [200, 186],
+    bits: [
+      [38, 64, 17, -18],
+      [92, 30, 11, 30],
+      [176, 22, 9, 12],
+      [262, 40, 13, 40],
+      [338, 24, 10, 42],
+      [368, 92, 18, -14],
+      [20, 150, 11, 30],
+      [384, 176, 10, 24],
+      [52, 214, 13, -30],
+      [350, 246, 14, 10],
+      [24, 286, 9, 50],
+      [382, 318, 11, -22],
+      [84, 120, 9, 20],
+      [318, 128, 9, -35],
+      [30, 420, 13, 15],
+      [372, 404, 14, 35],
+      [110, 470, 9, 10],
+      [300, 476, 10, -20],
+    ],
+  },
+  imageMany: {
+    width: 400,
+    height: 500,
+    center: [200, 210],
+    bits: [
+      [38, 64, 17, -18],
+      [92, 30, 11, 30],
+      [176, 22, 9, 12],
+      [262, 40, 13, 40],
+      [338, 24, 10, 42],
+      [368, 92, 18, -14],
+      [16, 140, 11, 30],
+      [386, 166, 10, 24],
+      [60, 104, 9, -30],
+      [300, 92, 9, 10],
+      [14, 300, 9, 50],
+      [388, 330, 9, -22],
+      [40, 400, 12, 20],
+      [356, 396, 13, -35],
+      [96, 440, 10, 15],
+      [300, 444, 12, 35],
+      [110, 470, 9, 10],
+      [200, 404, 9, -20],
+    ],
+  },
 };
 
 const RAY_LENGTH = 460;
 const AMBER = "#F59E0B";
 
-/** Rays and a burst of confetti cut in the game's own shape. */
-export function Celebration({
-  layout,
-  scope,
-  rayColor,
-}: {
+type CelebrationProps = {
   layout: keyof typeof LAYOUTS;
   /** The Hub mixes every game's shape and color. */
   scope: AchievementScope;
   rayColor: string;
-}) {
-  const { width, height, center, bits } = LAYOUTS[layout];
+};
+
+/** Rays and a burst of confetti cut in the game's own shape. */
+export function CelebrationShapes({
+  layout,
+  scope,
+  rayColor,
+  still = false,
+}: CelebrationProps & { still?: boolean }) {
+  const { center, bits } = LAYOUTS[layout];
   const [centerX, centerY] = center;
   const { bright, pale } = getUnlockColors(scope);
   const shapes: AchievementScope[] =
@@ -117,15 +170,10 @@ export function Celebration({
   }).join("");
 
   return (
-    <svg
-      aria-hidden
-      viewBox={`0 0 ${width} ${height}`}
-      preserveAspectRatio="xMidYMid slice"
-      className="absolute inset-0 size-full"
-    >
+    <>
       <path
         d={rays}
-        className={styles.rays}
+        className={still ? undefined : styles.rays}
         style={{
           fill: rayColor,
           transformOrigin: `${centerX}px ${centerY}px`,
@@ -134,7 +182,7 @@ export function Celebration({
       {bits.map(([x, y, size, turn], index) => (
         <g
           key={index}
-          className={styles.bit}
+          className={still ? undefined : styles.bit}
           style={
             {
               "--from-x": `${centerX - x}px`,
@@ -155,6 +203,22 @@ export function Celebration({
           />
         </g>
       ))}
+    </>
+  );
+}
+
+/** Fills its parent with the animated shapes. */
+export function Celebration(props: CelebrationProps) {
+  const { width, height } = LAYOUTS[props.layout];
+
+  return (
+    <svg
+      aria-hidden
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="xMidYMid slice"
+      className="absolute inset-0 size-full"
+    >
+      <CelebrationShapes {...props} />
     </svg>
   );
 }
